@@ -28,9 +28,11 @@ export const questTabs: QuestTab[] = [
         title: "Prologue & White Orchard",
         id: "prologue",
         quests: [
+          { id: "p0", name: "Kaer Morhen", type: "main", spoilerTip: "⚠️ Prologue tutorial at the witcher keep. Learn the controls and talk to everyone before the dream ends." },
           { id: "p1", name: "Lilac and Gooseberries", type: "main", spoilerTip: "⚠️ Explore White Orchard fully before leaving — you can't return easily. Visit the herbalist for a Swallow potion recipe." },
           { id: "p2", name: "Imperial Audience", type: "main", spoilerTip: "⚠️ Your dialogue with Emhyr doesn't affect the ending but sets tone. Be respectful or sarcastic — no consequences." },
           { id: "p3", name: "The Beast of White Orchard", type: "main", spoilerTip: "⚠️ Use Igni on the Griffin's nest. Stock up on Thunderbolt potions. Dodge the dive attacks." },
+          { id: "p4", name: "The Incident at White Orchard", type: "main", spoilerTip: "⚠️ Short story quest at the inn after the griffin contract. Finish White Orchard side quests before leaving the region." },
         ],
       },
       {
@@ -119,15 +121,15 @@ export const questTabs: QuestTab[] = [
           { id: "ws3", name: "On Death's Bed", type: "side", spoilerTip: "⚠️ Gather Buckthorn underwater (use Killer Whale potion). Brew the Swallow potion for the herbalist." },
           { id: "ws4", name: "Precious Cargo", type: "side", spoilerTip: "⚠️ The merchant is lying — confront him about the real cargo. You get more crowns." },
           { id: "ws5", name: "A Frying Pan, Spick and Span", type: "side", spoilerTip: "⚠️ Simple fetch quest. Return the pan to the old woman near the river crossing." },
-          { id: "ws6", name: "Devil by the Well", type: "side", spoilerTip: "⚠️ Contract: Noon Wraith. Use Yrden sign and Specter Oil. Burn the bones in the well." },
-          { id: "ws7", name: "Funeral Pyres", type: "side", spoilerTip: "⚠️ Help the priest burn the bodies. Ghouls attack — use Necrophage Oil." },
-          { id: "ws8", name: "Deserter Gold", type: "side" },
+          { id: "ws6", name: "Contract: Devil by the Well", type: "contract", spoilerTip: "⚠️ Contract: Noon Wraith. Use Yrden sign and Specter Oil. Burn the bones in the well." },
+          { id: "ws9", name: "Faithful Friend", type: "side", spoilerTip: "⚠️ Unmarked quest: free the dog trapped by wolves near the White Orchard mill. Missable once you leave the region." },
         ],
       },
       {
         title: "Velen",
         id: "velenSide",
         quests: [
+          { id: "ws7", name: "Funeral Pyres", type: "side", spoilerTip: "⚠️ Help the priest burn the bodies. Ghouls attack — use Necrophage Oil." },
           { id: "vs1", name: "Ladies of the Wood", type: "side", spoilerTip: "⚠️ CRITICAL: Free the tree spirit = children live but Anna dies. Kill the spirit = Anna lives but children die. This affects the Bloody Baron's fate." },
           { id: "vs2", name: "A Towerful of Mice", type: "side", spoilerTip: "⚠️ DON'T take the curse to Graham — Annabelle is actually a Plague Maiden. Let Keira lift the curse instead." },
           { id: "vs3", name: "For the Advancement of Learning", type: "side", spoilerTip: "⚠️ IMPORTANT: Convince Keira to go to Kaer Morhen (don't let her go to Radovid — she dies). This adds her as an ally." },
