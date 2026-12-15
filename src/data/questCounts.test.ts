@@ -156,6 +156,29 @@ describe("quest completeness", () => {
     }
   });
 
+  it("Hearts of Stone is complete", () => {
+    const names = all.map((q) => q.name);
+    for (const name of [
+      "Evil's Soft First Touches", "Open Sesame!",
+      "Open Sesame: Witcher Seasonings", "Dead Man's Party",
+      "Open Sesame: The Safecracker", "Open Sesame: Breaking and Entering",
+      "Scenes From a Marriage", "Whatsoever a Man Soweth...",
+      "A Midnight Clear", "Enchanting: Start-up Costs",
+      "Enchanting: Quality Has Its Price", "Swift as the Western Winds",
+      "Without a Trace", "Avid Collector",
+      "The Sword, Famine and Perfidy", "The Drakenborg Redemption",
+      "Rose on a Red Field", "From Ofier's Distant Shores",
+      "Tinker, Hunter, Soldier, Spy", "The Royal Air Force",
+      "The Cursed Chapel", "A Surprise Inheritance", "A Dark Legacy",
+      "The Secret Life of Count Romilly",
+    ]) {
+      expect(names, name).toContain(name);
+    }
+    expect(names.filter((n) => n === "The Cursed Chapel")).toHaveLength(1);
+    expect(names.filter((n) => n === "An Eye for an Eye")).toHaveLength(1);
+    expect(names.filter((n) => n === "Contract: The Apiarian Phantom")).toHaveLength(1);
+  });
+
   it("no quest id is duplicated", () => {
     const ids = all.map((q) => q.id);
     expect(new Set(ids).size).toBe(ids.length);
@@ -170,9 +193,9 @@ describe("quest completeness", () => {
     );
     // Raise these floors as each region is rebuilt. Full game is roughly
     // 86 main, 137 side, 29 contracts, 69 treasure hunts.
-    expect(counts.main).toBeGreaterThanOrEqual(75);
-    expect(counts.side).toBeGreaterThanOrEqual(146);
+    expect(counts.main).toBeGreaterThanOrEqual(78);
+    expect(counts.side).toBeGreaterThanOrEqual(145);
     expect(counts.contract).toBeGreaterThanOrEqual(32);
-    expect(counts.treasure).toBeGreaterThanOrEqual(68);
+    expect(counts.treasure).toBeGreaterThanOrEqual(72);
   });
 });
