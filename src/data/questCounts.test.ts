@@ -179,6 +179,54 @@ describe("quest completeness", () => {
     expect(names.filter((n) => n === "Contract: The Apiarian Phantom")).toHaveLength(1);
   });
 
+  it("Blood and Wine is complete", () => {
+    const names = all.map((q) => q.name);
+    for (const name of [
+      "Envoys, Wineboys", "The Beast of Toussaint", "Blood Run",
+      "La Cage au Fou", "Where Children Toil, Toys Waste Away",
+      "Wine is Sacred", "The Man from Cintra", "Capture the Castle",
+      "The Night of Long Fangs", "Beyond Hill and Dale…", "Blood Simple",
+      "What Lies Unseen", "Tesham Mutna", "Burlap is the New Stripe",
+      "Pomp and Strange Circumstance", "Be It Ever So Humble…",
+      "The Warble of a Smitten Knight", "Spoontaneous Profits!",
+      "The Hunger Game", "Wine Wars: Belgaard", "Wine Wars: Coronata",
+      "Wine Wars: Vermentino", "Wine Wars: Consorting",
+      "Gwent: To Everything - Turn, Turn, Tournament!",
+      "Gwent: Never Fear, Skellige's Here",
+      "Goodness, Gracious, Great Balls of Granite!",
+      "Fists of Fury: Toussaint", "Till Death Do You Part", "Paperchase",
+      "A Portrait of the Witcher as an Old Man", "Big Feet to Fill",
+      "Big Feet to Fill: The First Group",
+      "Big Feet to Fill: The Second Group",
+      "Big Feet to Fill: The Third Group",
+      "Big Feet to Fill: The Fourth Group",
+      "Big Feet to Fill: The Fifth Group",
+      "Equine Phantoms", "Feet as Cold as Ice",
+      "The Perks of Being a Jailbird", "The Last Exploits of Selina's Gang",
+      "The Black Widow", "Applied Escapology",
+      "But Other Than That, How Did You Enjoy the Play?",
+      "The Toussaint Prison Experiment", "The Suffering of Young Francois",
+      "Don't Take Candy from a Stranger", "What Was This About Again?",
+      "The Curse of Carnarvon", "Around the World in... Eight Days",
+      "Coin Doesn't Stink", "The Inconstant Gardener",
+      "Waiting for Goe and Doh", "Filibert Always Pays His Debts",
+      "Scavenger Hunt: Grandmaster Wolven Gear",
+      "Scavenger Hunt: Grandmaster Ursine Gear",
+      "Scavenger Hunt: Grandmaster Feline Gear",
+      "Scavenger Hunt: Grandmaster Griffin Gear",
+      "Scavenger Hunt: Grandmaster Manticore Gear",
+    ]) {
+      expect(names, name).toContain(name);
+    }
+    for (const name of [
+      "Scavenger Hunt: Grandmaster Wolven Gear",
+      "The Man from Cintra", "Burlap is the New Stripe",
+      "There Can Be Only One",
+    ]) {
+      expect(names.filter((n) => n === name), name).toHaveLength(1);
+    }
+  });
+
   it("no quest id is duplicated", () => {
     const ids = all.map((q) => q.id);
     expect(new Set(ids).size).toBe(ids.length);
@@ -193,9 +241,9 @@ describe("quest completeness", () => {
     );
     // Raise these floors as each region is rebuilt. Full game is roughly
     // 86 main, 137 side, 29 contracts, 69 treasure hunts.
-    expect(counts.main).toBeGreaterThanOrEqual(78);
-    expect(counts.side).toBeGreaterThanOrEqual(145);
-    expect(counts.contract).toBeGreaterThanOrEqual(32);
-    expect(counts.treasure).toBeGreaterThanOrEqual(72);
+    expect(counts.main).toBeGreaterThanOrEqual(88);
+    expect(counts.side).toBeGreaterThanOrEqual(146);
+    expect(counts.contract).toBeGreaterThanOrEqual(34);
+    expect(counts.treasure).toBeGreaterThanOrEqual(81);
   });
 });
