@@ -18,6 +18,7 @@ import { GwentTracker } from "@/components/GwentTracker";
 import { gwentCards } from "@/data/gwentData";
 import { routePhases } from "@/data/routeData";
 import { Search } from "lucide-react";
+import { clearAllProgress, downloadProgressBackup, restoreProgressBackup } from "@/lib/progressBackup";
 
 const DIALOGUE_TAB_ID = "dialogue";
 const MAP_TAB_ID = "map";
@@ -113,7 +114,16 @@ const Index = () => {
         <GuideHeader
           totalDone={totalDone}
           totalItems={allQuests.length}
-          onReset={resetAll}
+          onReset={() => { clearAllProgress(); resetAll(); }}
+          onExport={downloadProgressBackup}
+          onImport={async (file) => {
+            try {
+              restoreProgressBackup(JSON.parse(await file.text()));
+              window.location.reload();
+            } catch {
+              window.alert("That file is not a valid Witcher Quest Wise progress backup.");
+            }
+          }}
         />
 
         {/* Tabs */}
@@ -214,7 +224,7 @@ const Index = () => {
         </div>
 
         <footer className="text-center text-muted-foreground text-sm py-8 font-body">
-          The Witcher 3: Wild Hunt © CD Projekt RED. This is a fan-made guide.
+          This is an unofficial fan work and is not approved/endorsed by CD PROJEKT RED. The Witcher 3: Wild Hunt © CD PROJEKT RED.
         </footer>
       </div>
     </div>

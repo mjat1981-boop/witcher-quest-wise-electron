@@ -12,7 +12,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "electron:dev": "concurrently \"vite\" \"wait-on http://localhost:8080 && electron .\"",
+    "electron:dev": "concurrently \"vite\" \"wait-on http://localhost:8080 && electron . --dev\"",
     "electron:build": "vite build && electron-builder --win",
     "typecheck": "tsc --noEmit -p tsconfig.app.json"
   },
