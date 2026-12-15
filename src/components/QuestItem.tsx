@@ -24,9 +24,10 @@ interface QuestItemProps {
   quest: Quest;
   isCompleted: boolean;
   onToggle: (id: string) => void;
+  spoilerMode?: boolean;
 }
 
-export function QuestItem({ quest, isCompleted, onToggle }: QuestItemProps) {
+export function QuestItem({ quest, isCompleted, onToggle, spoilerMode = false }: QuestItemProps) {
   const [showSpoiler, setShowSpoiler] = useState(false);
 
   const getSpoilerIcon = () => {
@@ -71,7 +72,12 @@ export function QuestItem({ quest, isCompleted, onToggle }: QuestItemProps) {
         >
           {typeLabels[quest.type]}
         </span>
-        {quest.spoilerTip && (
+        {quest.missable && (
+          <span className="px-2 py-0.5 rounded text-xs font-heading font-semibold tracking-wide uppercase bg-destructive text-destructive-foreground">
+            Missable
+          </span>
+        )}
+        {!spoilerMode && quest.spoilerTip && (
           <button
             onClick={() => setShowSpoiler(!showSpoiler)}
             className="p-1.5 rounded-md bg-muted hover:bg-muted/80 text-muted-foreground hover:text-foreground transition-colors"
@@ -85,7 +91,7 @@ export function QuestItem({ quest, isCompleted, onToggle }: QuestItemProps) {
           </button>
         )}
       </div>
-      {showSpoiler && quest.spoilerTip && (
+      {!spoilerMode && showSpoiler && quest.spoilerTip && (
         <div className="ml-11 mr-4 px-4 py-3 bg-muted/50 border-l-2 border-primary rounded-b-lg text-sm leading-relaxed flex items-start gap-2">
           <span className="flex-shrink-0 mt-0.5">{getSpoilerIcon()}</span>
           <span>{quest.spoilerTip.replace(/^(?:⚠️|⚔️|🧪|💣)\s*/u, "")}</span>
