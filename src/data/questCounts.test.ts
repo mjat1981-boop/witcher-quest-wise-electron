@@ -134,6 +134,28 @@ describe("quest completeness", () => {
     expect(names.filter((n) => n === "Contract: The Phantom of Eldberg")).toHaveLength(1);
   });
 
+  it("Kaer Morhen and the endgame are complete", () => {
+    const names = all.map((q) => q.name);
+    for (const name of [
+      "Ugly Baby", "The Final Trial", "To Bait a Forktail…",
+      "Disturbance", "No Place Like Home", "Va faill, Elaine",
+      "Brothers In Arms: Nilfgaard", "Brothers In Arms: Velen",
+      "Brothers In Arms: Novigrad", "Brothers In Arms: Skellige",
+      "The Isle of Mists", "The Battle of Kaer Morhen", "The Bastion",
+      "Greenhouse Effect", "The Witchers' Forge",
+      "Blood on the Battlefield", "Bald Mountain", "Final Preparations",
+      "Through Time and Space", "Payback", "Blindingly Obvious",
+      "Battle Preparations", "The Sunstone", "Child of the Elder Blood",
+      "Veni Vidi Vigo", "Skjall's Grave", "On Thin Ice",
+      "Tedd Deireadh, The Final Age", "Something Ends, Something Begins",
+      "It Takes Three to Tango", "Reason of State",
+      "Scavenger Hunt: Wolf School Gear",
+      "Scavenger Hunt: Wolf School Gear Upgrade Diagrams - Part 4",
+    ]) {
+      expect(names, name).toContain(name);
+    }
+  });
+
   it("no quest id is duplicated", () => {
     const ids = all.map((q) => q.id);
     expect(new Set(ids).size).toBe(ids.length);
@@ -148,9 +170,9 @@ describe("quest completeness", () => {
     );
     // Raise these floors as each region is rebuilt. Full game is roughly
     // 86 main, 137 side, 29 contracts, 69 treasure hunts.
-    expect(counts.main).toBeGreaterThanOrEqual(55);
-    expect(counts.side).toBeGreaterThanOrEqual(144);
+    expect(counts.main).toBeGreaterThanOrEqual(75);
+    expect(counts.side).toBeGreaterThanOrEqual(146);
     expect(counts.contract).toBeGreaterThanOrEqual(32);
-    expect(counts.treasure).toBeGreaterThanOrEqual(64);
+    expect(counts.treasure).toBeGreaterThanOrEqual(68);
   });
 });
