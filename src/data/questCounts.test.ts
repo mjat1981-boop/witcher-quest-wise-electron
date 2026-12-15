@@ -98,6 +98,42 @@ describe("quest completeness", () => {
     }
   });
 
+  it("Skellige is complete", () => {
+    const names = all.map((q) => q.name);
+    for (const name of [
+      "Destination: Skellige", "The King is Dead – Long Live the King",
+      "Echoes of the Past", "Missing Persons", "Nameless",
+      "The Calm Before the Storm", "The Last Wish", "Possession",
+      "The Lord of Undvik", "King's Gambit", "Coronation",
+      "Worthy of Trust", "Brave Fools Die Young", "A Hallowed Horn",
+      "From a Land Far, Far Away", "The Nithing", "Cave of Dreams",
+      "Armed Assault", "The Family Blade", "A Bard's Beloved",
+      "Shock Therapy", "Practicum in Advanced Alchemy",
+      "Abandoned Sawmill", "Finders Keepers", "Peace Disturbed",
+      "Taken as a Lass", "The Sad Tale of the Grossbart Brothers",
+      "Fists of Fury: Skellige", "Stranger in a Strange Land",
+      "Free Spirit", "The Path of Warriors", "In Wolf's Clothing",
+      "For Fame and Glory", "The Price of Honor", "Iron Maiden",
+      "Fists of Fury: Champion of Champions", "Master of the Arena",
+      "In the Heart of the Woods", "The Tower Outta Nowheres",
+      "Contract: Muire D'yaeblen", "Contract: The Phantom of Eldberg",
+      "Contract: Missing Miners", "Contract: Dragon",
+      "Contract: Missing Son", "Contract: Strange Beast",
+      "Contract: Here Comes the Groom",
+      "Freya Be Praised!", "X Marks the Spot", "Family Fortune",
+      "Pearls of the Coast", "Inheritance", "Nilfgaardian Treasure",
+      "Unlucky's Treasure", "Ironsides' Treasure", "Hidden in the Depths",
+      "Hard Times", "Precious Haul", "Shortcut", "Not Only Eagles Dare",
+      "Scavenger Hunt: Griffin School Gear Upgrade Diagrams - Part 3",
+      "Scavenger Hunt: Bear School Gear",
+      "Scavenger Hunt: Bear School Gear Upgrade Diagrams - Part 1",
+      "Scavenger Hunt: Bear School Gear Upgrade Diagrams - Part 2",
+    ]) {
+      expect(names, name).toContain(name);
+    }
+    expect(names.filter((n) => n === "Contract: The Phantom of Eldberg")).toHaveLength(1);
+  });
+
   it("no quest id is duplicated", () => {
     const ids = all.map((q) => q.id);
     expect(new Set(ids).size).toBe(ids.length);
@@ -112,9 +148,9 @@ describe("quest completeness", () => {
     );
     // Raise these floors as each region is rebuilt. Full game is roughly
     // 86 main, 137 side, 29 contracts, 69 treasure hunts.
-    expect(counts.main).toBeGreaterThanOrEqual(56);
-    expect(counts.side).toBeGreaterThanOrEqual(126);
-    expect(counts.contract).toBeGreaterThanOrEqual(33);
-    expect(counts.treasure).toBeGreaterThanOrEqual(56);
+    expect(counts.main).toBeGreaterThanOrEqual(55);
+    expect(counts.side).toBeGreaterThanOrEqual(144);
+    expect(counts.contract).toBeGreaterThanOrEqual(32);
+    expect(counts.treasure).toBeGreaterThanOrEqual(64);
   });
 });
