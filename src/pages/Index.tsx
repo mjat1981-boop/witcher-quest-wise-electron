@@ -19,6 +19,7 @@ import { gwentCards } from "@/data/gwentData";
 import { routePhases } from "@/data/routeData";
 import { Search } from "lucide-react";
 import { clearAllProgress, downloadProgressBackup, restoreProgressBackup } from "@/lib/progressBackup";
+import { globalSearch, searchIndex } from "@/lib/globalSearch";
 
 const DIALOGUE_TAB_ID = "dialogue";
 const MAP_TAB_ID = "map";
@@ -34,6 +35,9 @@ const SPECIAL_TABS = [DIALOGUE_TAB_ID, MAP_TAB_ID, BESTIARY_TAB_ID, TIPS_TAB_ID,
 const Index = () => {
   const [activeTab, setActiveTab] = useState("main");
   const [search, setSearch] = useState("");
+  const [globalQuery, setGlobalQuery] = useState("");
+  const [hideCompleted, setHideCompleted] = useState(false);
+  const globalResults = useMemo(() => globalSearch(globalQuery), [globalQuery]);
   const { completed, toggle, resetAll } = useQuestProgress();
 
   const allQuests = useMemo(
@@ -47,17 +51,22 @@ const Index = () => {
 
   const filteredSections = useMemo(() => {
     if (isSpecialTab || !currentTab) return [];
-    if (!search.trim()) return currentTab.sections;
-    const term = search.toLowerCase();
+    const term = search.trim().toLowerCase();
     return currentTab.sections
       .map((section) => ({
         ...section,
-        quests: section.quests.filter((q) =>
-          q.name.toLowerCase().includes(term)
-        ),
+        quests: section.quests.filter((q) => {
+          if (hideCompleted && completed[q.id]) return false;
+          if (!term) return true;
+          return (
+            q.name.toLowerCase().includes(term) ||
+            section.title.toLowerCase().includes(term) ||
+            (q.spoilerTip ?? "").toLowerCase().includes(term)
+          );
+        }),
       }))
       .filter((s) => s.quests.length > 0);
-  }, [currentTab, search, isSpecialTab]);
+  }, [currentTab, search, isSpecialTab, hideCompleted, completed]);
 
   const filteredDialogueSections = useMemo(() => {
     if (activeTab !== DIALOGUE_TAB_ID) return [];
@@ -126,6 +135,48 @@ const Index = () => {
           }}
         />
 
+        {/* Global search */}
+        <div className="relative mb-4">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-primary" />
+          <input
+            type="text"
+            aria-label="Search everything"
+            placeholder={`Search everything — ${searchIndex.length} quests, monsters, cards, tips...`}
+            value={globalQuery}
+            onChange={(e) => setGlobalQuery(e.target.value)}
+            className="w-full pl-11 pr-4 py-3.5 rounded-lg bg-card border-2 border-primary/40 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 font-body text-lg"
+          />
+          {globalQuery.trim() && (
+            <div className="mt-2 rounded-lg border border-border bg-card overflow-hidden">
+              {globalResults.length === 0 ? (
+                <p className="px-4 py-3 text-muted-foreground font-body">
+                  Nothing found for "{globalQuery}"
+                </p>
+              ) : (
+                globalResults.map((result) => (
+                  <button
+                    key={result.id}
+                    onClick={() => {
+                      setActiveTab(result.tabId);
+                      setSearch(result.jumpSearch);
+                      setGlobalQuery("");
+                    }}
+                    className="w-full text-left px-4 py-3 hover:bg-secondary/70 border-b border-border last:border-b-0"
+                  >
+                    <span className="text-xs font-heading font-semibold uppercase tracking-wide text-primary">
+                      {result.kind}
+                    </span>
+                    <span className="block font-body text-lg">{result.title}</span>
+                    <span className="block text-sm text-muted-foreground line-clamp-2">
+                      {result.detail}
+                    </span>
+                  </button>
+                ))
+              )}
+            </div>
+          )}
+        </div>
+
         {/* Tabs */}
         <div className="flex gap-2 mb-6 overflow-x-auto pb-2 scrollbar-hide">
           {allTabs.map((tab) => (
@@ -158,6 +209,17 @@ const Index = () => {
               onChange={(e) => setSearch(e.target.value)}
               className="w-full pl-10 pr-4 py-3 rounded-lg bg-card border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 font-body text-lg"
             />
+            {!isSpecialTab && (
+              <label className="mt-3 flex items-center gap-2 text-sm text-muted-foreground cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={hideCompleted}
+                  onChange={(e) => setHideCompleted(e.target.checked)}
+                  className="h-4 w-4 accent-primary"
+                />
+                Hide completed quests
+              </label>
+            )}
           </div>
         )}
 
