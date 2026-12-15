@@ -65,6 +65,39 @@ describe("quest completeness", () => {
     expect(names.filter((n) => n === "Ciri's Story: The Race")).toHaveLength(1);
   });
 
+  it("Novigrad and Oxenfurt are complete", () => {
+    const names = all.map((q) => q.name);
+    for (const name of [
+      "Pyres of Novigrad", "Novigrad Dreaming", "Broken Flowers",
+      "Get Junior", "Count Reuven's Treasure", "The Play's the Thing",
+      "A Poet Under Pressure", "The Gangs of Novigrad", "Haunted House",
+      "Fencing Lessons", "Honor Among Thieves", "A Feast for Crows",
+      "A Favor for Radovid", "Redania's Most Wanted",
+      "The Nobleman Statuette", "The Soldier Statuette",
+      "A Matter of Life and Death", "Now or Never", "A Deadly Plot",
+      "High Stakes", "Cabaret",
+      "Race: The Great Erasmus Vegelbud Memorial Derby", "Carnal Sins",
+      "A Dangerous Game", "An Eye for an Eye",
+      "Message from an Old Friend", "The Dwarven Document Dilemma",
+      "Hey, You Wanna Look at my Stuff?", "Novigrad, Closed City",
+      "Following the Thread", "Warehouse of Woe", "A Tome Entombed",
+      "Out On Your Arse!", "Fists of Fury: Novigrad",
+      "Of Swords and Dumplings", "Novigrad Hospitality", "Little Red",
+      "Empty Coop", "A Barnful of Trouble", "Spooked Mare", "The Volunteer",
+      "Contract: An Elusive Thief", "Contract: Deadly Delights",
+      "Contract: Doors Slamming Shut", "Contract: The White Lady",
+      "Contract: Lord of the Wood", "Contract: The Apiarian Phantom",
+      "Contract: The Oxenfurt Drunk",
+      "Contract: The Creature from Oxenfurt Forest",
+      "Out of the Frying Pan, into the Fire", "Battlefield Loot", "Dowry",
+      "Scavenger Hunt: Cat School Gear",
+      "Scavenger Hunt: Cat School Gear Upgrade Diagrams - Part 3",
+      "Scavenger Hunt: Cat School Gear Upgrade Diagrams - Part 4",
+    ]) {
+      expect(names, name).toContain(name);
+    }
+  });
+
   it("no quest id is duplicated", () => {
     const ids = all.map((q) => q.id);
     expect(new Set(ids).size).toBe(ids.length);
@@ -79,9 +112,9 @@ describe("quest completeness", () => {
     );
     // Raise these floors as each region is rebuilt. Full game is roughly
     // 86 main, 137 side, 29 contracts, 69 treasure hunts.
-    expect(counts.main).toBeGreaterThanOrEqual(52);
-    expect(counts.side).toBeGreaterThanOrEqual(111);
-    expect(counts.contract).toBeGreaterThanOrEqual(31);
-    expect(counts.treasure).toBeGreaterThanOrEqual(51);
+    expect(counts.main).toBeGreaterThanOrEqual(56);
+    expect(counts.side).toBeGreaterThanOrEqual(126);
+    expect(counts.contract).toBeGreaterThanOrEqual(33);
+    expect(counts.treasure).toBeGreaterThanOrEqual(56);
   });
 });
