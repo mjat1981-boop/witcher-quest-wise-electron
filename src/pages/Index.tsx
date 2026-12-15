@@ -15,6 +15,7 @@ import { BuildGuide } from "@/components/BuildGuide";
 import { EndingsGuide } from "@/components/EndingsGuide";
 import { RoutePlanner } from "@/components/RoutePlanner";
 import { GwentTracker } from "@/components/GwentTracker";
+import { AiHelper } from "@/components/AiHelper";
 import { gwentCards } from "@/data/gwentData";
 import { routePhases } from "@/data/routeData";
 import { Search } from "lucide-react";
@@ -29,8 +30,9 @@ const BUILDS_TAB_ID = "builds";
 const ENDINGS_TAB_ID = "endings";
 const ROUTE_TAB_ID = "route";
 const GWENT_TAB_ID = "gwent";
+const AI_TAB_ID = "ai-helper";
 
-const SPECIAL_TABS = [DIALOGUE_TAB_ID, MAP_TAB_ID, BESTIARY_TAB_ID, TIPS_TAB_ID, BUILDS_TAB_ID, ENDINGS_TAB_ID, ROUTE_TAB_ID, GWENT_TAB_ID];
+const SPECIAL_TABS = [DIALOGUE_TAB_ID, MAP_TAB_ID, BESTIARY_TAB_ID, TIPS_TAB_ID, BUILDS_TAB_ID, ENDINGS_TAB_ID, ROUTE_TAB_ID, GWENT_TAB_ID, AI_TAB_ID];
 
 const Index = () => {
   const [activeTab, setActiveTab] = useState("main");
@@ -104,6 +106,7 @@ const Index = () => {
     { id: ROUTE_TAB_ID, label: "📋 Route", count: `${routePhases.reduce((a, p) => a + p.steps.length, 0)} steps` },
     { id: GWENT_TAB_ID, label: "🃏 Gwent", count: `${gwentCards.length} cards` },
     { id: TIPS_TAB_ID, label: "💡 Tips", count: "26 tips" },
+    { id: AI_TAB_ID, label: "🤖 AI Helper", count: "Ask anything" },
   ];
 
   const searchPlaceholder: Record<string, string> = {
@@ -199,7 +202,7 @@ const Index = () => {
         </div>
 
         {/* Search (hide for map) */}
-        {activeTab !== MAP_TAB_ID && (
+        {activeTab !== MAP_TAB_ID && activeTab !== AI_TAB_ID && (
           <div className="relative mb-6">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <input
@@ -225,7 +228,9 @@ const Index = () => {
 
         {/* Content */}
         <div className="bg-card rounded-xl p-4 sm:p-6 card-glow">
-          {activeTab === MAP_TAB_ID ? (
+          {activeTab === AI_TAB_ID ? (
+            <AiHelper />
+          ) : activeTab === MAP_TAB_ID ? (
             <WorldMap />
           ) : activeTab === BESTIARY_TAB_ID ? (
             <Bestiary searchTerm={search} />
