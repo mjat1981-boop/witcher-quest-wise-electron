@@ -227,6 +227,14 @@ describe("quest completeness", () => {
     }
   });
 
+  it("missable quests are flagged", () => {
+    const missable = all.filter((q) => q.missable).map((q) => q.name);
+    expect(missable.length).toBeGreaterThanOrEqual(40);
+    for (const name of ["Cabaret", "Carnal Sins", "Now or Never", "Faithful Friend"]) {
+      expect(missable, name).toContain(name);
+    }
+  });
+
   it("no quest id is duplicated", () => {
     const ids = all.map((q) => q.id);
     expect(new Set(ids).size).toBe(ids.length);

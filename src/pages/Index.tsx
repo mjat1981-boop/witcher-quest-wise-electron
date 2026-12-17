@@ -39,6 +39,8 @@ const Index = () => {
   const [search, setSearch] = useState("");
   const [globalQuery, setGlobalQuery] = useState("");
   const [hideCompleted, setHideCompleted] = useState(false);
+  const [spoilerMode, setSpoilerMode] = useState(false);
+  const [missableOnly, setMissableOnly] = useState(false);
   const globalResults = useMemo(() => globalSearch(globalQuery), [globalQuery]);
   const { completed, toggle, resetAll } = useQuestProgress();
 
@@ -59,16 +61,17 @@ const Index = () => {
         ...section,
         quests: section.quests.filter((q) => {
           if (hideCompleted && completed[q.id]) return false;
+          if (missableOnly && !q.missable) return false;
           if (!term) return true;
           return (
             q.name.toLowerCase().includes(term) ||
             section.title.toLowerCase().includes(term) ||
-            (q.spoilerTip ?? "").toLowerCase().includes(term)
+            (!spoilerMode && (q.spoilerTip ?? "").toLowerCase().includes(term))
           );
         }),
       }))
       .filter((s) => s.quests.length > 0);
-  }, [currentTab, search, isSpecialTab, hideCompleted, completed]);
+  }, [currentTab, search, isSpecialTab, hideCompleted, missableOnly, spoilerMode, completed]);
 
   const filteredDialogueSections = useMemo(() => {
     if (activeTab !== DIALOGUE_TAB_ID) return [];
@@ -213,6 +216,7 @@ const Index = () => {
               className="w-full pl-10 pr-4 py-3 rounded-lg bg-card border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 font-body text-lg"
             />
             {!isSpecialTab && (
+              <>
               <label className="mt-3 flex items-center gap-2 text-sm text-muted-foreground cursor-pointer select-none">
                 <input
                   type="checkbox"
@@ -222,6 +226,25 @@ const Index = () => {
                 />
                 Hide completed quests
               </label>
+              <label className="mt-2 flex items-center gap-2 text-sm text-muted-foreground cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={spoilerMode}
+                  onChange={(e) => setSpoilerMode(e.target.checked)}
+                  className="h-4 w-4 accent-primary"
+                />
+                Spoiler-free mode (hide all guide tips)
+              </label>
+              <label className="mt-2 flex items-center gap-2 text-sm text-muted-foreground cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={missableOnly}
+                  onChange={(e) => setMissableOnly(e.target.checked)}
+                  className="h-4 w-4 accent-primary"
+                />
+                Missable quests only
+              </label>
+              </>
             )}
           </div>
         )}
@@ -283,6 +306,7 @@ const Index = () => {
                     section={section}
                     completed={completed}
                     onToggle={toggle}
+                    spoilerMode={spoilerMode}
                   />
                 ))
               )}

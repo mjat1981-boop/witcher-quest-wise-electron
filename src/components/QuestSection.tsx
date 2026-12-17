@@ -7,9 +7,10 @@ interface QuestSectionProps {
   section: QuestSectionType;
   completed: Record<string, boolean>;
   onToggle: (id: string) => void;
+  spoilerMode?: boolean;
 }
 
-export function QuestSection({ section, completed, onToggle }: QuestSectionProps) {
+export function QuestSection({ section, completed, onToggle, spoilerMode = false }: QuestSectionProps) {
   const [isOpen, setIsOpen] = useState(true);
   const total = section.quests.length;
   const done = section.quests.filter((q) => completed[q.id]).length;
@@ -51,6 +52,7 @@ export function QuestSection({ section, completed, onToggle }: QuestSectionProps
               quest={quest}
               isCompleted={!!completed[quest.id]}
               onToggle={onToggle}
+              spoilerMode={spoilerMode}
             />
           ))}
         </div>
