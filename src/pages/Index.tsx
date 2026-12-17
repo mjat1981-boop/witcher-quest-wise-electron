@@ -9,6 +9,7 @@ import { GuideHeader } from "@/components/GuideHeader";
 import { QuestSection } from "@/components/QuestSection";
 import { DialogueSectionView } from "@/components/DialogueTree";
 import { gwentCards } from "@/data/gwentData";
+import { alchemyItems } from "@/data/alchemyData";
 import { routePhases } from "@/data/routeData";
 import { Search } from "lucide-react";
 
@@ -19,6 +20,7 @@ const BuildGuide = lazy(() => import("@/components/BuildGuide").then((m) => ({ d
 const EndingsGuide = lazy(() => import("@/components/EndingsGuide").then((m) => ({ default: m.EndingsGuide })));
 const RoutePlanner = lazy(() => import("@/components/RoutePlanner").then((m) => ({ default: m.RoutePlanner })));
 const GwentTracker = lazy(() => import("@/components/GwentTracker").then((m) => ({ default: m.GwentTracker })));
+const AlchemySection = lazy(() => import("@/components/AlchemySection").then((m) => ({ default: m.AlchemySection })));
 const AiHelper = lazy(() => import("@/components/AiHelper").then((m) => ({ default: m.AiHelper })));
 import { clearAllProgress, downloadProgressBackup, restoreProgressBackup } from "@/lib/progressBackup";
 import { globalSearch, searchIndex } from "@/lib/globalSearch";
@@ -32,8 +34,9 @@ const ENDINGS_TAB_ID = "endings";
 const ROUTE_TAB_ID = "route";
 const GWENT_TAB_ID = "gwent";
 const AI_TAB_ID = "ai-helper";
+const ALCHEMY_TAB_ID = "alchemy";
 
-const SPECIAL_TABS = [DIALOGUE_TAB_ID, MAP_TAB_ID, BESTIARY_TAB_ID, TIPS_TAB_ID, BUILDS_TAB_ID, ENDINGS_TAB_ID, ROUTE_TAB_ID, GWENT_TAB_ID, AI_TAB_ID];
+const SPECIAL_TABS = [DIALOGUE_TAB_ID, MAP_TAB_ID, BESTIARY_TAB_ID, TIPS_TAB_ID, BUILDS_TAB_ID, ENDINGS_TAB_ID, ROUTE_TAB_ID, GWENT_TAB_ID, AI_TAB_ID, ALCHEMY_TAB_ID];
 
 const Index = () => {
   const [activeTab, setActiveTab] = useState("main");
@@ -109,6 +112,7 @@ const Index = () => {
     { id: DIALOGUE_TAB_ID, label: "💬 Dialogue", count: `${dialogueSections.reduce((a, s) => a + s.trees.length, 0)} trees` },
     { id: ROUTE_TAB_ID, label: "📋 Route", count: `${routePhases.reduce((a, p) => a + p.steps.length, 0)} steps` },
     { id: GWENT_TAB_ID, label: "🃏 Gwent", count: `${gwentCards.length} cards` },
+    { id: ALCHEMY_TAB_ID, label: "🧪 Alchemy", count: `${alchemyItems.length} recipes` },
     { id: TIPS_TAB_ID, label: "💡 Tips", count: "26 tips" },
     { id: AI_TAB_ID, label: "🤖 AI Helper", count: "Ask anything" },
   ];
@@ -122,6 +126,7 @@ const Index = () => {
     [ENDINGS_TAB_ID]: "Search endings...",
     [ROUTE_TAB_ID]: "Search route steps...",
     [GWENT_TAB_ID]: "Search Gwent cards...",
+    [ALCHEMY_TAB_ID]: "Search potions, decoctions, oils, bombs...",
   };
 
   return (
@@ -267,6 +272,8 @@ const Index = () => {
             <RoutePlanner searchTerm={search} />
           ) : activeTab === GWENT_TAB_ID ? (
             <GwentTracker searchTerm={search} />
+          ) : activeTab === ALCHEMY_TAB_ID ? (
+            <AlchemySection search={search} />
           ) : activeTab === TIPS_TAB_ID ? (
             <TipsSection searchTerm={search} />
           ) : activeTab === DIALOGUE_TAB_ID ? (
