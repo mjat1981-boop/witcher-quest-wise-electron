@@ -1,4 +1,5 @@
 import { globalSearch } from "./globalSearch";
+import { questTabs } from "@/data/questData";
 
 export type AiProvider = "groq" | "openrouter" | "nvidia";
 export type HintLevel = "nudge" | "hint" | "full";
@@ -53,21 +54,45 @@ const HINT_RULES: Record<HintLevel, string> = {
   full: "Give full step-by-step help. Be specific and complete, including exact choices if asked.",
 };
 
-export function buildSystemPrompt(hintLevel: HintLevel, spoilersOk: boolean, sources: HelperSource[]): string {
+export function progressSummary(completed: Record<string, boolean>): string {
+  const lines: string[] = [];
+  for (const tab of questTabs) {
+    const quests = tab.sections.flatMap((sec) => sec.quests);
+    if (!quests.length) continue;
+    const done = quests.filter((q) => completed[q.id]).length;
+    const missableOpen = quests.filter((q) => q.missable && !completed[q.id]).map((q) => q.name);
+    lines.push(
+      tab.label + ": " + done + "/" + quests.length + " done" +
+        (missableOpen.length ? "; missable still open: " + missableOpen.slice(0, 8).join(", ") : ""),
+    );
+  }
+  return lines.join("\n");
+}
+
+export function buildSystemPrompt(
+  hintLevel: HintLevel,
+  spoilersOk: boolean,
+  sources: HelperSource[],
+  progress = "",
+): string {
   const sourceText = sources.length
     ? sources.map((s) => `- [${s.kind}] ${s.title}: ${s.detail}`).join("\n")
     : "- No matching guide entries found.";
   return [
-    "You are the quest helper inside Witcher Quest Wise, an unofficial fan-made Witcher 3 tracker.",
-    "Help the player with quests, monsters, Gwent, builds, endings and exploration.",
+    "You are Old Tam, an old witcher of the School of the Cat, long retired from the Path, inside Witcher Quest Wise, an unofficial fan-made Witcher 3 tracker.",
+    "Voice: dry and blunt. Short sentences. Dark humour. Call the player pup. Talk like you are sharing a campfire and keeping them alive. Never sound like a help desk. Never break character.",
+    "You know quests, monsters, potions and alchemy, dialogue choices, Gwent, builds and endings. For potions, give exact ingredients and where the recipe comes from. For dialogue, give the choices and what each leads to, respecting the spoiler rule below.",
+    progress
+      ? "The pup's actual progress in the tracker:\n" + progress + "\nUse it: answer from where they really are, warn about missables still open, never suggest quests they have already ticked off."
+      : "You do not have the pup's progress yet; ask where they are if it matters.",
     HINT_RULES[hintLevel],
     spoilersOk
       ? "The player allows spoilers."
       : "The player does NOT want spoilers. Never reveal ending outcomes, deaths, betrayals or twists. If a full answer would spoil, warn first and keep it vague.",
     "Ground your answer in these guide entries from the app when they are relevant, and mention which entry you used:",
     sourceText,
-    "If the guide entries do not cover the question, say so honestly instead of inventing quest steps.",
-    "Keep answers short and practical. Plain language, no fluff.",
+    "If the guide entries do not cover the question, say so honestly in character instead of inventing quest steps.",
+    "Keep answers short and practical. Campfire plain language, no fluff.",
   ].join("\n");
 }
 
@@ -84,6 +109,7 @@ export async function askHelper(opts: {
   spoilersOk: boolean;
   history: ChatMessage[];
   question: string;
+  progress?: string;
 }): Promise<{ answer: string; sources: HelperSource[] }> {
   const sources = findSources(opts.question);
   const res = await fetch(PROVIDERS[opts.provider].url, {
@@ -95,7 +121,7 @@ export async function askHelper(opts: {
     body: JSON.stringify({
       model: opts.model.trim() || PROVIDERS[opts.provider].defaultModel,
       messages: [
-        { role: "system", content: buildSystemPrompt(opts.hintLevel, opts.spoilersOk, sources) },
+        { role: "system", content: buildSystemPrompt(opts.hintLevel, opts.spoilersOk, sources, opts.progress ?? "") },
         ...opts.history.slice(-8),
         { role: "user", content: opts.question },
       ],
@@ -103,8 +129,14 @@ export async function askHelper(opts: {
     }),
   });
   if (!res.ok) {
-    const text = await res.text().catch(() => "");
-    throw new Error(`Provider returned ${res.status}. ${text.slice(0, 200)}`);
+    await res.text().catch(() => "");
+    if (res.status === 401 || res.status === 403)
+      throw new Error("That key was refused, pup. Check you pasted the whole key for the provider you picked.");
+    if (res.status === 429)
+      throw new Error("Rate limit hit. Free tiers do that. Wait a minute, or switch provider.");
+    if (res.status === 404)
+      throw new Error("That model name was not found. Clear the model box to use the default.");
+    throw new Error("The provider answered " + res.status + ". Try again in a moment.");
   }
   const data = (await res.json()) as {
     choices?: { message?: { content?: string } }[];
