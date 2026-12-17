@@ -8,7 +8,7 @@ the result in with tests (`src/data/dataIntegrity.test.ts`).
 
 | Tab data | Entries | Reference total | Verdict |
 | --- | --- | --- | --- |
-| Bestiary monsters | 73 | ~126 bestiary entries incl. DLC variants | Partial — main monsters covered, variants missing |
+| Bestiary monsters | 97 | ~126 bestiary entries incl. DLC variants | Expanded 17 Dec 2026 (+24, no new pictures); named variants remain |
 | Gwent cards | 159 distinct | 180 distinct incl. DLC (120 base-game unique for Collect 'Em All) | Partial — Skellige faction deck missing entirely |
 | Map regions / pins | 9 regions, 120 pins | Hundreds of POIs in game | Curated highlights, not complete |
 | Dialogue trees | 31 | — | Curated key choices |
