@@ -45,6 +45,7 @@ const Index = () => {
   const [hideCompleted, setHideCompleted] = useState(false);
   const [spoilerMode, setSpoilerMode] = useState(false);
   const [missableOnly, setMissableOnly] = useState(false);
+  const [storyView, setStoryView] = useState<"dialogue" | "endings">("dialogue");
   const globalResults = useMemo(() => globalSearch(globalQuery), [globalQuery]);
   const { completed, toggle, resetAll } = useQuestProgress();
 
@@ -60,7 +61,17 @@ const Index = () => {
   const filteredSections = useMemo(() => {
     if (isSpecialTab || !currentTab) return [];
     const term = search.trim().toLowerCase();
-    return currentTab.sections
+    const sections =
+      currentTab.id === "treasure"
+        ? [
+            ...currentTab.sections,
+            ...(questTabs.find((t) => t.id === "placesOfPower")?.sections.map((sec) => ({
+              ...sec,
+              title: `Places of Power — ${sec.title}`,
+            })) ?? []),
+          ]
+        : currentTab.sections;
+    return sections
       .map((section) => ({
         ...section,
         quests: section.quests.filter((q) => {
@@ -96,7 +107,7 @@ const Index = () => {
   const totalPins = mapRegions.reduce((a, r) => a + r.pins.length, 0);
 
   const allTabs = [
-    ...questTabs.map((tab) => ({
+    ...questTabs.filter((tab) => tab.id !== "placesOfPower").map((tab) => ({
       id: tab.id,
       label: tab.label,
       count: (() => {
@@ -108,12 +119,10 @@ const Index = () => {
     { id: MAP_TAB_ID, label: "🗺️ World Map", count: `${totalPins} pins` },
     { id: BESTIARY_TAB_ID, label: "🐺 Bestiary", count: `${monsters.length} monsters` },
     { id: BUILDS_TAB_ID, label: "⚔️ Builds", count: `${builds.length} builds` },
-    { id: ENDINGS_TAB_ID, label: "🏆 Endings", count: "All endings" },
-    { id: DIALOGUE_TAB_ID, label: "💬 Dialogue", count: `${dialogueSections.reduce((a, s) => a + s.trees.length, 0)} trees` },
+    { id: DIALOGUE_TAB_ID, label: "📖 Story", count: "Endings + dialogue" },
     { id: ROUTE_TAB_ID, label: "📋 Route", count: `${routePhases.reduce((a, p) => a + p.steps.length, 0)} steps` },
     { id: GWENT_TAB_ID, label: "🃏 Gwent", count: `${gwentCards.length} cards` },
     { id: ALCHEMY_TAB_ID, label: "🧪 Alchemy", count: `${alchemyItems.length} recipes` },
-    { id: TIPS_TAB_ID, label: "💡 Tips", count: "26 tips" },
     { id: AI_TAB_ID, label: "🤖 AI Helper", count: "Ask anything" },
   ];
 
@@ -259,15 +268,19 @@ const Index = () => {
         <div className="bg-card rounded-xl p-4 sm:p-6 card-glow">
           <Suspense fallback={<p className="text-center text-muted-foreground py-8 font-body text-lg">Loading…</p>}>
           {activeTab === AI_TAB_ID ? (
-            <AiHelper />
+            <>
+              <AiHelper />
+              <div className="mt-10 border-t border-border pt-6">
+                <h3 className="font-heading text-xl font-semibold mb-4">Old Tam's Tips</h3>
+                <TipsSection searchTerm={search} />
+              </div>
+            </>
           ) : activeTab === MAP_TAB_ID ? (
             <WorldMap />
           ) : activeTab === BESTIARY_TAB_ID ? (
             <Bestiary searchTerm={search} />
           ) : activeTab === BUILDS_TAB_ID ? (
             <BuildGuide searchTerm={search} />
-          ) : activeTab === ENDINGS_TAB_ID ? (
-            <EndingsGuide searchTerm={search} />
           ) : activeTab === ROUTE_TAB_ID ? (
             <RoutePlanner searchTerm={search} />
           ) : activeTab === GWENT_TAB_ID ? (
@@ -278,6 +291,21 @@ const Index = () => {
             <TipsSection searchTerm={search} />
           ) : activeTab === DIALOGUE_TAB_ID ? (
             <>
+              <div className="flex gap-2 mb-6">
+                {(["dialogue", "endings"] as const).map((v) => (
+                  <button
+                    key={v}
+                    onClick={() => setStoryView(v)}
+                    className={`px-4 py-2 rounded-lg font-heading text-sm font-semibold capitalize ${storyView === v ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground hover:text-foreground"}`}
+                  >
+                    {v === "dialogue" ? "Dialogue choices" : "Endings"}
+                  </button>
+                ))}
+              </div>
+              {storyView === "endings" ? (
+                <EndingsGuide searchTerm={search} />
+              ) : (
+              <>
               <div className="flex flex-wrap gap-4 mb-6 px-2">
                 <div className="flex items-center gap-2 text-sm">
                   <div className="h-3 w-3 rounded-full bg-success" />
@@ -300,6 +328,8 @@ const Index = () => {
                 filteredDialogueSections.map((section) => (
                   <DialogueSectionView key={section.id} section={section} />
                 ))
+              )}
+              </>
               )}
             </>
           ) : (
