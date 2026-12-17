@@ -497,6 +497,78 @@ export const questTabs: QuestTab[] = [
     ],
   },
   {
+    id: "placesOfPower",
+    label: "Places of Power",
+    sections: [
+      {
+        title: "White Orchard",
+        id: "popWo",
+        quests: [
+          { id: "pop1", name: "Aard — Mill", type: "collectible", spoilerTip: "✨ +1 Ability Point on first draw. Forest north of the cemetery, inside a ring of large rocks. Ghouls at the monster nest beside it." },
+          { id: "pop2", name: "Igni — Mill", type: "collectible", spoilerTip: "✨ +1 Ability Point on first draw. White Orchard cemetery yard. A wraith guards the crypt." },
+          { id: "pop3", name: "Axii — Sawmill", type: "collectible", spoilerTip: "✨ +1 Ability Point on first draw. Woods northeast of the Sawmill, west across the bridge from the Mill." },
+          { id: "pop4", name: "Quen — Broken Bridge", type: "collectible", spoilerTip: "✨ +1 Ability Point on first draw. Hill south of the bridge, overlooking the ravine." },
+          { id: "pop5", name: "Yrden — Abandoned Village", type: "collectible", spoilerTip: "✨ +1 Ability Point on first draw. East of the village, south of the road among trees. Bear nearby." },
+          { id: "pop6", name: "Quen — Cackler Bridge", type: "collectible", spoilerTip: "✨ +1 Ability Point on first draw. East of the signpost between two hills, beside a ghoul nest." },
+        ],
+      },
+      {
+        title: "Velen",
+        id: "popVelen",
+        quests: [
+          { id: "pop7", name: "Quen — Lornruk", type: "collectible", spoilerTip: "✨ +1 Ability Point on first draw. Shoreline below the drawbridge and ruined lighthouse. Approach by boat or lower cave." },
+          { id: "pop8", name: "Yrden — Wandering in the Dark", type: "collectible", spoilerTip: "✨ +1 Ability Point on first draw. Inside the elven ruins near Lake Wyndamer, on Keira's underground route." },
+          { id: "pop9", name: "Yrden — Downwarren", type: "collectible", spoilerTip: "✨ +1 Ability Point on first draw. Top of the rocky hill northwest of the village." },
+          { id: "pop10", name: "Igni — Ancient Oak", type: "collectible", spoilerTip: "✨ +1 Ability Point on first draw. Just west of the Ancient Oak from The Whispering Hillock." },
+          { id: "pop11", name: "Aard — Frischlow", type: "collectible", spoilerTip: "✨ +1 Ability Point on first draw. Marsh south of Frischlow, near guarded treasure and a gargoyle." },
+          { id: "pop12", name: "Quen — Bald Mountain", type: "collectible", missable: true, spoilerTip: "✨ +1 Ability Point on first draw. Beneath the great tree on the summit route during Bald Mountain. Collect it while the quest has the route open." },
+        ],
+      },
+      {
+        title: "Novigrad",
+        id: "popNovigrad",
+        quests: [
+          { id: "pop13", name: "Axii — Alness", type: "collectible", spoilerTip: "✨ +1 Ability Point on first draw. Southeast of Alness on a rocky outcrop overlooking the fields. Climb from the east road." },
+          { id: "pop14", name: "Igni — Electors' Square", type: "collectible", spoilerTip: "✨ +1 Ability Point on first draw. Grassy rise beside the Temple of the Eternal Fire, north edge of Temple Isle." },
+        ],
+      },
+      {
+        title: "Skellige",
+        id: "popSkellige",
+        quests: [
+          { id: "pop15", name: "Axii — Crossroads", type: "collectible", spoilerTip: "✨ +1 Ability Point on first draw. Southern Ard Skellig coast, in shallow water southwest of the signpost." },
+          { id: "pop16", name: "Axii — Kaer Muire", type: "collectible", spoilerTip: "✨ +1 Ability Point on first draw. Mountain path northwest of Kaer Muire toward Fornhala." },
+          { id: "pop17", name: "Aard — Redgill", type: "collectible", spoilerTip: "✨ +1 Ability Point on first draw. Ruined fort north on the eastern road. Climb to the upper floor; cyclops guards it." },
+          { id: "pop18", name: "Yrden — Druid's Camp", type: "collectible", spoilerTip: "✨ +1 Ability Point on first draw. Wooded ritual area just east of the camp." },
+          { id: "pop19", name: "Quen — Kaer Trolde cellar", type: "collectible", missable: true, spoilerTip: "✨ +1 Ability Point on first draw. Behind the cellar escape tunnel, only when helping Cerys in King's Gambit. Choice-locked — save before choosing." },
+          { id: "pop20", name: "Igni — Ancient Crypt", type: "collectible", spoilerTip: "✨ +1 Ability Point on first draw. Large side chamber of the crypt opened during The Sunstone." },
+          { id: "pop21", name: "Igni — Svorlag", type: "collectible", spoilerTip: "✨ +1 Ability Point on first draw. Behind Udalryk's abandoned family home northwest of Svorlag, Spikeroog." },
+          { id: "pop22", name: "Quen — Yngvar's Fang", type: "collectible", spoilerTip: "✨ +1 Ability Point on first draw. Mountain summit above Urialla Harbor on An Skellig, up the Trial of the Warrior path." },
+          { id: "pop23", name: "Yrden — Harviken", type: "collectible", spoilerTip: "✨ +1 Ability Point on first draw. West of Harviken beside a Freya shrine on Faroe." },
+        ],
+      },
+      {
+        title: "Kaer Morhen & Other World",
+        id: "popKaer",
+        quests: [
+          { id: "pop24", name: "Igni — The Final Trial", type: "collectible", spoilerTip: "✨ +1 Ability Point on first draw. Path toward the Circle of Elements with Lambert, after Old Speartip's cave." },
+          { id: "pop25", name: "Aard — Through Time and Space", type: "collectible", missable: true, spoilerTip: "✨ +1 Ability Point on first draw. Poisonous vapor world, off the main path before the next portal. Strictly missable — that world cannot be revisited." },
+        ],
+      },
+      {
+        title: "Toussaint (Blood and Wine)",
+        id: "popToussaint",
+        quests: [
+          { id: "pop26", name: "Axii — Albertus Grotto", type: "collectible", spoilerTip: "✨ +1 Ability Point on first draw. Southeastern branch of the cave north of Rioux-Cannes Outpost. Kikimores inside." },
+          { id: "pop27", name: "Aard — Seidhe Llygad", type: "collectible", spoilerTip: "✨ +1 Ability Point on first draw. Southern shore of the lake southwest of Beauclair, west of Hortense Vineyard." },
+          { id: "pop28", name: "Yrden — Arthach Palace Ruins", type: "collectible", spoilerTip: "✨ +1 Ability Point on first draw. Rocky area north of the hanse base, guarded by a strong necrophage." },
+          { id: "pop29", name: "Igni — Fort Ussar Ruins", type: "collectible", spoilerTip: "✨ +1 Ability Point on first draw. Hollow beneath the rocky hills, entered from the western approach." },
+          { id: "pop30", name: "Quen — Termes Palace Ruins", type: "collectible", spoilerTip: "✨ +1 Ability Point on first draw. Hidden chamber behind a cracked wall, south of the Grandmaster Wolven dungeon entrance." },
+        ],
+      },
+    ],
+  },
+  {
     id: "bestiary",
     label: "Bestiary",
     sections: [

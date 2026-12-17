@@ -235,6 +235,15 @@ describe("quest completeness", () => {
     }
   });
 
+  it("all 30 Places of Power are tracked", () => {
+    const tab = questTabs.find((t) => t.id === "placesOfPower");
+    expect(tab).toBeDefined();
+    const stones = tab!.sections.flatMap((sec) => sec.quests);
+    expect(stones).toHaveLength(30);
+    expect(tab!.sections.map((sec) => sec.quests.length)).toEqual([6, 6, 2, 9, 2, 5]);
+    expect(stones.filter((q) => q.missable)).toHaveLength(3);
+  });
+
   it("no quest id is duplicated", () => {
     const ids = all.map((q) => q.id);
     expect(new Set(ids).size).toBe(ids.length);
