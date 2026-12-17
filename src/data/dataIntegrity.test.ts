@@ -7,6 +7,7 @@ import { mapRegions } from "./mapData";
 import { routePhases } from "./routeData";
 import { tipCategories } from "./tipsData";
 import { builds } from "./buildsData";
+import { alchemyItems } from "./alchemyData";
 
 /**
  * These are content-integrity guards for a data-heavy guide app. They don't
@@ -145,6 +146,7 @@ describe("data audit floors (17 December 2026)", () => {
     expect(dialogueSections.flatMap((s) => s.trees).length).toBeGreaterThanOrEqual(31);
     expect(builds.length).toBeGreaterThanOrEqual(5);
     expect(tipCategories.flatMap((c) => c.tips).length).toBeGreaterThanOrEqual(26);
+    expect(alchemyItems.length).toBeGreaterThanOrEqual(61);
   });
 
   it("every monster has weakness, oil and tips filled in", () => {

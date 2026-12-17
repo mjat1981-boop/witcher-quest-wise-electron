@@ -7,6 +7,7 @@ import { ciriDecisions, mainEndings, romanceEndings, dlcEndings } from "@/data/e
 import { mapRegions } from "@/data/mapData";
 import { routePhases } from "@/data/routeData";
 import { dialogueSections } from "@/data/dialogueData";
+import { alchemyItems } from "@/data/alchemyData";
 
 export interface SearchEntry {
   id: string;
@@ -38,6 +39,17 @@ export const searchIndex: SearchEntry[] = [
         }),
       ),
     ),
+  ),
+  ...alchemyItems.map((a) =>
+    entry({
+      id: `alchemy-${a.id}`,
+      kind: a.kind,
+      title: a.name,
+      detail: a.effect,
+      tabId: "alchemy",
+      jumpSearch: a.name,
+      extra: `${a.ingredients} ${a.recipe} ${a.tiers}`,
+    }),
   ),
   ...monsters.map((m) =>
     entry({
