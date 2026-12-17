@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
-import { askHelper, PROVIDERS, type AiProvider, type ChatMessage, type HelperSource, type HintLevel } from "@/lib/aiHelper";
+import { askHelper, progressSummary, PROVIDERS, type AiProvider, type ChatMessage, type HelperSource, type HintLevel } from "@/lib/aiHelper";
 
 const STORE_KEY = "witcher-ai-helper-settings";
+const HISTORY_KEY = "witcher-ai-helper-history";
 
 interface Settings {
   provider: AiProvider;
@@ -23,19 +24,31 @@ const QUICK_ASKS: { label: string; level: HintLevel; question: string }[] = [
   { label: "Clearer hint", level: "hint", question: "Give me a clearer hint for what I just asked about." },
   { label: "Full step-by-step", level: "full", question: "Give me the full step-by-step for what I just asked about." },
   { label: "What should I do next?", level: "hint", question: "What should I do next in the game, and is anything missable soon?" },
+  { label: "What should I brew?", level: "hint", question: "What potions, oils and bombs should I brew for where I am in the game?" },
+  { label: "What's missable near me?", level: "hint", question: "Which missable quests are still open for me, and what locks them away?" },
 ];
 
 export function AiHelper() {
   const [settings, setSettings] = useState<Settings>(loadSettings);
   const [hintLevel, setHintLevel] = useState<HintLevel>("nudge");
   const [question, setQuestion] = useState("");
-  const [history, setHistory] = useState<(ChatMessage & { sources?: HelperSource[] })[]>([]);
+  const [history, setHistory] = useState<(ChatMessage & { sources?: HelperSource[] })[]>(() => {
+    try {
+      const raw = localStorage.getItem(HISTORY_KEY);
+      if (raw) return JSON.parse(raw) as (ChatMessage & { sources?: HelperSource[] })[];
+    } catch { /* ignore */ }
+    return [];
+  });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
     try { localStorage.setItem(STORE_KEY, JSON.stringify(settings)); } catch { /* ignore */ }
   }, [settings]);
+
+  useEffect(() => {
+    try { localStorage.setItem(HISTORY_KEY, JSON.stringify(history.slice(-40))); } catch { /* ignore */ }
+  }, [history]);
 
   async function send(text: string, level: HintLevel) {
     const q = text.trim();
@@ -56,6 +69,12 @@ export function AiHelper() {
         spoilersOk: settings.spoilersOk,
         history,
         question: q,
+        progress: (() => {
+          try {
+            const raw = localStorage.getItem("witcher3Progress");
+            return progressSummary(raw ? (JSON.parse(raw) as Record<string, boolean>) : {});
+          } catch { return ""; }
+        })(),
       });
       setHistory((h) => [...h, { role: "user", content: q }, { role: "assistant", content: answer, sources }]);
     } catch (e) {
@@ -70,9 +89,9 @@ export function AiHelper() {
   return (
     <div className="space-y-5">
       <div>
-        <h3 className="font-heading text-2xl font-semibold">AI Quest Helper</h3>
+        <h3 className="font-heading text-2xl font-semibold">Old Tam — School of the Cat</h3>
         <p className="text-muted-foreground font-body mt-1">
-          Ask about a quest, monster, choice or card. Answers are grounded in this guide first.
+          Ask the old Cat about a quest, monster, potion or choice. He knows your progress and answers from this guide first.
           Bring your own free key — it is stored only on this computer.
         </p>
       </div>
@@ -147,6 +166,15 @@ export function AiHelper() {
         ))}
       </div>
 
+      {history.length > 0 && (
+        <button
+          onClick={() => setHistory([])}
+          className="text-sm font-body text-muted-foreground hover:text-foreground underline"
+        >
+          Clear the fire (forget this chat)
+        </button>
+      )}
+
       <div className="space-y-3">
         {history.map((msg, i) => (
           <div key={i} className={`rounded-lg px-4 py-3 font-body leading-relaxed ${msg.role === "user" ? "bg-primary/15 border border-primary/30 ml-8" : "bg-secondary/50 border border-border mr-8"}`}>
@@ -158,7 +186,7 @@ export function AiHelper() {
             )}
           </div>
         ))}
-        {busy && <p className="text-muted-foreground font-body">Thinking…</p>}
+        {busy && <p className="text-muted-foreground font-body">Old Tam is thinking…</p>}
         {error && <p className="rounded-lg px-4 py-3 bg-destructive/10 border border-destructive/30 text-sm font-body">{error}</p>}
       </div>
 
@@ -169,9 +197,9 @@ export function AiHelper() {
         <input
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
-          placeholder="e.g. How do I beat the Griffin? What choice is best in Family Matters?"
+          placeholder="e.g. How do I beat the Griffin? What do I brew for a leshen?"
           className={inputClass}
-          aria-label="Ask the quest helper"
+          aria-label="Ask Old Tam"
         />
         <button
           type="submit"
