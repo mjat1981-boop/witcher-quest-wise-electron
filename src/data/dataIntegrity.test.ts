@@ -138,7 +138,7 @@ describe("routeData", () => {
 
 describe("data audit floors (17 December 2026)", () => {
   it("counts do not silently shrink", () => {
-    expect(monsters.length).toBeGreaterThanOrEqual(73);
+    expect(monsters.length).toBeGreaterThanOrEqual(97);
     expect(gwentCards.length).toBeGreaterThanOrEqual(159);
     expect(mapRegions.length).toBeGreaterThanOrEqual(9);
     expect(mapRegions.flatMap((r) => r.pins).length).toBeGreaterThanOrEqual(120);
