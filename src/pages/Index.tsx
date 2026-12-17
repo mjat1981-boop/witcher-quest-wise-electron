@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, lazy, Suspense } from "react";
 import { questTabs } from "@/data/questData";
 import { dialogueSections } from "@/data/dialogueData";
 import { monsters } from "@/data/bestiaryData";
@@ -8,17 +8,18 @@ import { useQuestProgress } from "@/hooks/useQuestProgress";
 import { GuideHeader } from "@/components/GuideHeader";
 import { QuestSection } from "@/components/QuestSection";
 import { DialogueSectionView } from "@/components/DialogueTree";
-import { WorldMap } from "@/components/WorldMap";
-import { Bestiary } from "@/components/Bestiary";
-import { TipsSection } from "@/components/TipsSection";
-import { BuildGuide } from "@/components/BuildGuide";
-import { EndingsGuide } from "@/components/EndingsGuide";
-import { RoutePlanner } from "@/components/RoutePlanner";
-import { GwentTracker } from "@/components/GwentTracker";
-import { AiHelper } from "@/components/AiHelper";
 import { gwentCards } from "@/data/gwentData";
 import { routePhases } from "@/data/routeData";
 import { Search } from "lucide-react";
+
+const WorldMap = lazy(() => import("@/components/WorldMap").then((m) => ({ default: m.WorldMap })));
+const Bestiary = lazy(() => import("@/components/Bestiary").then((m) => ({ default: m.Bestiary })));
+const TipsSection = lazy(() => import("@/components/TipsSection").then((m) => ({ default: m.TipsSection })));
+const BuildGuide = lazy(() => import("@/components/BuildGuide").then((m) => ({ default: m.BuildGuide })));
+const EndingsGuide = lazy(() => import("@/components/EndingsGuide").then((m) => ({ default: m.EndingsGuide })));
+const RoutePlanner = lazy(() => import("@/components/RoutePlanner").then((m) => ({ default: m.RoutePlanner })));
+const GwentTracker = lazy(() => import("@/components/GwentTracker").then((m) => ({ default: m.GwentTracker })));
+const AiHelper = lazy(() => import("@/components/AiHelper").then((m) => ({ default: m.AiHelper })));
 import { clearAllProgress, downloadProgressBackup, restoreProgressBackup } from "@/lib/progressBackup";
 import { globalSearch, searchIndex } from "@/lib/globalSearch";
 
@@ -251,6 +252,7 @@ const Index = () => {
 
         {/* Content */}
         <div className="bg-card rounded-xl p-4 sm:p-6 card-glow">
+          <Suspense fallback={<p className="text-center text-muted-foreground py-8 font-body text-lg">Loading…</p>}>
           {activeTab === AI_TAB_ID ? (
             <AiHelper />
           ) : activeTab === MAP_TAB_ID ? (
@@ -312,6 +314,7 @@ const Index = () => {
               )}
             </>
           )}
+          </Suspense>
         </div>
 
         <footer className="text-center text-muted-foreground text-sm py-8 font-body">
