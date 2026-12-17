@@ -5,6 +5,8 @@ import { dialogueSections, type DialogueChoice } from "./dialogueData";
 import { monsters } from "./bestiaryData";
 import { mapRegions } from "./mapData";
 import { routePhases } from "./routeData";
+import { tipCategories } from "./tipsData";
+import { builds } from "./buildsData";
 
 /**
  * These are content-integrity guards for a data-heavy guide app. They don't
@@ -131,5 +133,34 @@ describe("routeData", () => {
   it("every step has a positive level", () => {
     const bad = allSteps.filter((s) => !Number.isInteger(s.level) || s.level < 1);
     expect(bad.map((s) => s.id)).toEqual([]);
+  });
+});
+
+describe("data audit floors (17 December 2026)", () => {
+  it("counts do not silently shrink", () => {
+    expect(monsters.length).toBeGreaterThanOrEqual(73);
+    expect(gwentCards.length).toBeGreaterThanOrEqual(159);
+    expect(mapRegions.length).toBeGreaterThanOrEqual(9);
+    expect(mapRegions.flatMap((r) => r.pins).length).toBeGreaterThanOrEqual(120);
+    expect(dialogueSections.flatMap((s) => s.trees).length).toBeGreaterThanOrEqual(31);
+    expect(builds.length).toBeGreaterThanOrEqual(5);
+    expect(tipCategories.flatMap((c) => c.tips).length).toBeGreaterThanOrEqual(26);
+  });
+
+  it("every monster has weakness, oil and tips filled in", () => {
+    const bad = monsters.filter((m) => !m.weakness?.trim() || !m.oil?.trim() || !m.tips?.trim());
+    expect(bad.map((m) => m.id)).toEqual([]);
+  });
+
+  it("every Gwent card says where to get it", () => {
+    const bad = gwentCards.filter((c) => !c.location?.trim());
+    expect(bad.map((c) => c.id)).toEqual([]);
+  });
+
+  it("map pin coordinates sit on the map", () => {
+    const bad = mapRegions.flatMap((r) =>
+      r.pins.filter((p) => p.x < 0 || p.x > 100 || p.y < 0 || p.y > 100).map((p) => p.id)
+    );
+    expect(bad).toEqual([]);
   });
 });
