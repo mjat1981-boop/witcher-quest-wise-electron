@@ -36,7 +36,7 @@ export const searchIndex: SearchEntry[] = [
           detail: `${tab.label} · ${section.title}`,
           tabId: tab.id === "placesOfPower" ? "treasure" : tab.id,
           jumpSearch: q.name,
-          extra: `${q.type} ${q.spoilerTip ?? ""}`,
+          extra: `${q.type}${q.missable ? " missable" : ""} ${q.spoilerTip ?? ""}`,
         }),
       ),
     ),
