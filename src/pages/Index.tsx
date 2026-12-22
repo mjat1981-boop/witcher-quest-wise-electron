@@ -6,6 +6,7 @@ import { mapRegions } from "@/data/mapData";
 import { builds } from "@/data/buildsData";
 import { useQuestProgress } from "@/hooks/useQuestProgress";
 import { GuideHeader } from "@/components/GuideHeader";
+import { HomeSummary } from "@/components/HomeSummary";
 import { QuestSection } from "@/components/QuestSection";
 import { DialogueSectionView } from "@/components/DialogueTree";
 import { gwentCards } from "@/data/gwentData";
@@ -166,6 +167,8 @@ const Index = () => {
             }
           }}
         />
+
+        <HomeSummary completed={completed} onJump={setActiveTab} />
 
         {/* Global search */}
         <div className="relative mb-4">
