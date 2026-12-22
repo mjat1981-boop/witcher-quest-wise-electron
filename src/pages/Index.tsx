@@ -1,4 +1,4 @@
-import { useState, useMemo, lazy, Suspense } from "react";
+import { useState, useMemo, useEffect, lazy, Suspense } from "react";
 import { questTabs } from "@/data/questData";
 import { dialogueSections } from "@/data/dialogueData";
 import { monsters } from "@/data/bestiaryData";
@@ -42,9 +42,20 @@ const Index = () => {
   const [activeTab, setActiveTab] = useState("main");
   const [search, setSearch] = useState("");
   const [globalQuery, setGlobalQuery] = useState("");
-  const [hideCompleted, setHideCompleted] = useState(false);
-  const [spoilerMode, setSpoilerMode] = useState(false);
-  const [missableOnly, setMissableOnly] = useState(false);
+  const [toggles, setToggles] = useState(() => {
+    try {
+      const raw = localStorage.getItem("witcher-toggle-settings");
+      if (raw) return { hideCompleted: false, spoilerMode: false, missableOnly: false, ...JSON.parse(raw) };
+    } catch { /* ignore */ }
+    return { hideCompleted: false, spoilerMode: false, missableOnly: false };
+  });
+  const { hideCompleted, spoilerMode, missableOnly } = toggles;
+  const setHideCompleted = (v: boolean) => setToggles((t) => ({ ...t, hideCompleted: v }));
+  const setSpoilerMode = (v: boolean) => setToggles((t) => ({ ...t, spoilerMode: v }));
+  const setMissableOnly = (v: boolean) => setToggles((t) => ({ ...t, missableOnly: v }));
+  useEffect(() => {
+    try { localStorage.setItem("witcher-toggle-settings", JSON.stringify(toggles)); } catch { /* ignore */ }
+  }, [toggles]);
   const [storyView, setStoryView] = useState<"dialogue" | "endings">("dialogue");
   const globalResults = useMemo(() => globalSearch(globalQuery), [globalQuery]);
   const { completed, toggle, resetAll } = useQuestProgress();
