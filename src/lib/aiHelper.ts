@@ -49,6 +49,7 @@ const SHAPE_BOOSTS: { pattern: RegExp; kinds: string[] }[] = [
   { pattern: /ending|romance|triss|yennefer|ciri/, kinds: ["Ending", "Romance ending", "DLC ending", "Ending choice"] },
   { pattern: /build|skill|gear|armour|armor|sword/, kinds: ["Build"] },
   { pattern: /where|location|find|get/, kinds: ["Gwent card", "Map pin", "Region", "Quest"] },
+  { pattern: /missable|miss|lock/, kinds: ["Quest", "Route step"] },
 ];
 
 export function findSources(question: string, history: ChatMessage[] = []): HelperSource[] {
@@ -58,6 +59,7 @@ export function findSources(question: string, history: ChatMessage[] = []): Help
   const lower = question.toLowerCase();
   const boosted = new Set(SHAPE_BOOSTS.filter((b) => b.pattern.test(lower)).flatMap((b) => b.kinds));
   const add = (r: { id: string; kind: string; title: string; full: string }, score: number) => {
+    if (/missable/.test(lower) && /missable/i.test(r.full)) score += 30;
     const prev = seen.get(r.id);
     if (!prev || score > prev.score) seen.set(r.id, { kind: r.kind, title: r.title, detail: r.full, score });
   };
@@ -65,7 +67,7 @@ export function findSources(question: string, history: ChatMessage[] = []): Help
     globalSearch(q, 12).forEach((r, i) => add(r, (qi === 0 ? 100 : 40) - i + (boosted.has(r.kind) ? 25 : 0)));
     const terms = q.toLowerCase().split(/[^a-z0-9']+/).filter((t) => t.length > 2 && !STOP_WORDS.has(t));
     for (const term of terms) {
-      globalSearch(term, 6).forEach((r, i) => add(r, (qi === 0 ? 30 : 20) - i + (boosted.has(r.kind) ? 15 : 0) + (r.title.toLowerCase() === term ? 40 : 0)));
+      globalSearch(term, 14).forEach((r, i) => add(r, (qi === 0 ? 30 : 20) - i + (boosted.has(r.kind) ? 15 : 0) + (r.title.toLowerCase() === term ? 40 : 0)));
     }
   });
   return [...seen.values()]
@@ -118,7 +120,7 @@ export function buildSystemPrompt(
     "Ground your answer in these guide entries from the app when they are relevant, and mention which entry you used:",
     sourceText,
     "If the guide entries do not cover the question, say so honestly in character instead of inventing quest steps.",
-    "Keep answers short and practical. Campfire plain language, no fluff.",
+    "Answer shape: short answer first, then the steps, then the trap to avoid. Keep it short and practical. Campfire plain language, no fluff.",
   ].join("\n");
 }
 

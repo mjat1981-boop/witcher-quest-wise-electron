@@ -36,3 +36,25 @@ describe("knowledge upgrade", () => {
     expect(findSources("witcher contract monster oil potion").length).toBeLessThanOrEqual(10);
   });
 });
+
+describe("Old Tam test set — knowledge behind real questions", () => {
+  const cases: { q: string; title: string; contains?: string }[] = [
+    { q: "what ingredients do I need to brew Swallow", title: "Swallow", contains: "celandine" },
+    { q: "how do I beat the griffin, what oil", title: "Griffin" },
+    { q: "where do I get the Cerys gwent card", title: "Cerys" },
+    { q: "what happens if I choose wrong with the Baron", title: "Family Matters" },
+    { q: "which quests are missable in Novigrad", title: "A Dangerous Game", contains: "missable" },
+    { q: "best build for signs", title: "Signs" },
+  ];
+  for (const c of cases) {
+    it(`finds guide knowledge for: ${c.q}`, () => {
+      const sources = findSources(c.q);
+      const hit = sources.find((s) => s.title.toLowerCase().includes(c.title.toLowerCase()));
+      expect(hit, `expected a source matching ${c.title}`).toBeTruthy();
+      if (c.contains) expect(hit!.detail.toLowerCase()).toContain(c.contains);
+    });
+  }
+  it("answer shape is in the system prompt", () => {
+    expect(buildSystemPrompt("full", false, [])).toContain("short answer first");
+  });
+});
