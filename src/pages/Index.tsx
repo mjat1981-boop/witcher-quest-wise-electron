@@ -57,6 +57,7 @@ const Index = () => {
   useEffect(() => {
     try { localStorage.setItem("witcher-toggle-settings", JSON.stringify(toggles)); } catch { /* ignore */ }
   }, [toggles]);
+  const [sectionEpoch, setSectionEpoch] = useState(0);
   const [storyView, setStoryView] = useState<"dialogue" | "endings">("dialogue");
   const globalResults = useMemo(() => globalSearch(globalQuery), [globalQuery]);
   const { completed, toggle, resetAll } = useQuestProgress();
@@ -161,7 +162,7 @@ const Index = () => {
           onImport={async (file) => {
             try {
               restoreProgressBackup(JSON.parse(await file.text()));
-              window.location.reload();
+              setSectionEpoch((n) => n + 1);
             } catch {
               window.alert("That file is not a valid Witcher Quest Wise progress backup.");
             }
@@ -356,15 +357,32 @@ const Index = () => {
                   No quests found matching "{search}"
                 </p>
               ) : (
-                filteredSections.map((section) => (
+                <>
+                <div className="flex gap-2 mb-4">
+                  <button
+                    onClick={() => { filteredSections.forEach((sec) => { try { localStorage.setItem(`witcher-section-open-${sec.id}`, "0"); } catch { /* ignore */ } }); setSectionEpoch((n) => n + 1); }}
+                    className="px-3 py-1.5 rounded-lg bg-secondary text-sm font-body text-muted-foreground hover:text-foreground"
+                  >
+                    Fold all regions
+                  </button>
+                  <button
+                    onClick={() => { filteredSections.forEach((sec) => { try { localStorage.setItem(`witcher-section-open-${sec.id}`, "1"); } catch { /* ignore */ } }); setSectionEpoch((n) => n + 1); }}
+                    className="px-3 py-1.5 rounded-lg bg-secondary text-sm font-body text-muted-foreground hover:text-foreground"
+                  >
+                    Open all regions
+                  </button>
+                </div>
+                {filteredSections.map((section) => (
                   <QuestSection
-                    key={section.id}
+                    key={`${section.id}-${sectionEpoch}`}
                     section={section}
                     completed={completed}
                     onToggle={toggle}
                     spoilerMode={spoilerMode}
+                    forceOpen={!!search.trim()}
                   />
-                ))
+                ))}
+                </>
               )}
             </>
           )}
