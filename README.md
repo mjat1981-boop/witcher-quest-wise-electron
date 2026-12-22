@@ -7,7 +7,7 @@ companion for *The Witcher 3*. This repo wraps the Vite + React web app in
 ## What it is
 
 - **Web app:** Vite + React + TypeScript + Tailwind (shadcn/ui components), with quest,
-  dialogue, bestiary, and tips data. Optional Supabase backend.
+  dialogue, bestiary, and tips data. Progress saves locally on your machine.
 - **Desktop shell:** A minimal Electron main process (`electron/main.cjs`) that loads the
   built app in a 1280×800 window (`contextIsolation: true`, `nodeIntegration: false`).
 - Packaged for Windows via `electron-builder`.
@@ -19,7 +19,6 @@ companion for *The Witcher 3*. This repo wraps the Vite + React web app in
 | UI | React 18, TypeScript, Tailwind CSS, shadcn/ui |
 | Build | Vite |
 | Desktop | Electron + electron-builder |
-| Backend (optional) | Supabase |
 | Tests | Vitest, Playwright |
 
 ## Getting started
@@ -41,27 +40,12 @@ npm run build
 npm run electron:build
 ```
 
-## Environment setup
-
-The app can use Supabase. Create a `.env` file in the project root with your own values
-(these `VITE_` vars are bundled into the client — use the **publishable/anon** key, not the
-secret service key; data is protected by Row Level Security):
-
-```
-VITE_SUPABASE_URL=
-VITE_SUPABASE_PROJECT_ID=
-VITE_SUPABASE_PUBLISHABLE_KEY=
-```
-
-`.env` is gitignored and must never be committed.
-
 ## Project layout
 
 ```
 electron/        Electron main process (window creation, app lifecycle)
 src/             React app source (components, data, pages)
 public/          Static assets (icons, etc.)
-supabase/        Supabase config
 ```
 
 ## Scripts
