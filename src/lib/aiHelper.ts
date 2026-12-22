@@ -136,6 +136,7 @@ export async function askHelper(opts: {
   history: ChatMessage[];
   question: string;
   progress?: string;
+  onToken?: (partial: string) => void;
 }): Promise<{ answer: string; sources: HelperSource[]; modelUsed: string; usage?: { total_tokens?: number; cost?: number } }> {
   const sources = findSources(opts.question, opts.history);
   const picked = opts.model.trim() || PROVIDERS[opts.provider].defaultModel;
@@ -158,6 +159,7 @@ export async function askHelper(opts: {
           { role: "user", content: opts.question },
         ],
         temperature: 0.4,
+        stream: true,
       }),
     });
     if (!res.ok) {
@@ -167,12 +169,47 @@ export async function askHelper(opts: {
         throw new Error("That key was refused, pup. Check you pasted the whole key for the provider you picked.");
       continue;
     }
-    const data = (await res.json()) as {
-      choices?: { message?: { content?: string } }[];
-      usage?: { total_tokens?: number; cost?: number };
-    };
-    const answer = data.choices?.[0]?.message?.content?.trim();
-    if (answer) return { answer, sources, modelUsed: model, usage: data.usage };
+    let answer = "";
+    let usage: { total_tokens?: number; cost?: number } | undefined;
+    const reader = res.body?.getReader();
+    if (reader) {
+      const decoder = new TextDecoder();
+      let buffer = "";
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split("\n");
+        buffer = lines.pop() ?? "";
+        for (const line of lines) {
+          const trimmed = line.trim();
+          if (!trimmed.startsWith("data:")) continue;
+          const payload = trimmed.slice(5).trim();
+          if (payload === "[DONE]") continue;
+          try {
+            const chunk = JSON.parse(payload) as {
+              choices?: { delta?: { content?: string }; message?: { content?: string } }[];
+              usage?: { total_tokens?: number; cost?: number };
+            };
+            const piece = chunk.choices?.[0]?.delta?.content ?? chunk.choices?.[0]?.message?.content ?? "";
+            if (piece) {
+              answer += piece;
+              opts.onToken?.(answer);
+            }
+            if (chunk.usage) usage = chunk.usage;
+          } catch { /* ignore partial chunk */ }
+        }
+      }
+    } else {
+      const data = (await res.json()) as {
+        choices?: { message?: { content?: string } }[];
+        usage?: { total_tokens?: number; cost?: number };
+      };
+      answer = data.choices?.[0]?.message?.content ?? "";
+      usage = data.usage;
+    }
+    answer = answer.trim();
+    if (answer) return { answer, sources, modelUsed: model, usage };
   }
   if (lastStatus === 429)
     throw new Error("Rate limit hit on every free model. Wait a minute, pup, or switch provider.");
