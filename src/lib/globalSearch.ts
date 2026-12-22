@@ -17,11 +17,12 @@ export interface SearchEntry {
   tabId: string;
   jumpSearch: string;
   haystack: string;
+  full: string;
 }
 
-function entry(e: Omit<SearchEntry, "haystack"> & { extra?: string }): SearchEntry {
+function entry(e: Omit<SearchEntry, "haystack" | "full"> & { extra?: string }): SearchEntry {
   const { extra, ...rest } = e;
-  return { ...rest, haystack: `${e.kind} ${e.title} ${e.detail} ${extra ?? ""}`.toLowerCase() };
+  return { ...rest, full: `${e.detail}${extra ? ". " + extra : ""}`, haystack: `${e.kind} ${e.title} ${e.detail} ${extra ?? ""}`.toLowerCase() };
 }
 
 export const searchIndex: SearchEntry[] = [

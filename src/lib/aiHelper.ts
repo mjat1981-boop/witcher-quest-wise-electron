@@ -33,19 +33,37 @@ export interface HelperSource {
 
 const STOP_WORDS = new Set(["the", "a", "an", "how", "do", "i", "what", "is", "are", "to", "in", "on", "of", "for", "me", "my", "should", "can", "where", "when", "which", "weakness", "weak", "beat", "help", "stuck"]);
 
-export function findSources(question: string): HelperSource[] {
-  const direct = globalSearch(question, 6);
-  if (direct.length > 0) {
-    return direct.map((r) => ({ kind: r.kind, title: r.title, detail: r.detail }));
-  }
-  const terms = question.toLowerCase().split(/[^a-z0-9']+/).filter((t) => t.length > 2 && !STOP_WORDS.has(t));
-  const seen = new Map<string, HelperSource>();
-  for (const term of terms) {
-    for (const r of globalSearch(term, 4)) {
-      if (!seen.has(r.id)) seen.set(r.id, { kind: r.kind, title: r.title, detail: r.detail });
+const SHAPE_BOOSTS: { pattern: RegExp; kinds: string[] }[] = [
+  { pattern: /weak|beat|kill|fight|oil|sign|bomb/, kinds: ["Monster"] },
+  { pattern: /ingredient|brew|make|recipe|potion|decoction|oil/, kinds: ["Potion", "Decoction", "Oil", "Bomb"] },
+  { pattern: /card|gwent|deck/, kinds: ["Gwent card"] },
+  { pattern: /choice|choose|dialogue|say|happens if/, kinds: ["Dialogue", "Ending choice"] },
+  { pattern: /ending|romance|triss|yennefer|ciri/, kinds: ["Ending", "Romance ending", "DLC ending", "Ending choice"] },
+  { pattern: /build|skill|gear|armour|armor|sword/, kinds: ["Build"] },
+  { pattern: /where|location|find|get/, kinds: ["Gwent card", "Map pin", "Region", "Quest"] },
+];
+
+export function findSources(question: string, history: ChatMessage[] = []): HelperSource[] {
+  const recent = history.slice(-4).map((m) => m.content).join(" ");
+  const queries = [question, recent ? `${question} ${recent}` : ""].filter(Boolean);
+  const seen = new Map<string, HelperSource & { score: number }>();
+  const lower = question.toLowerCase();
+  const boosted = new Set(SHAPE_BOOSTS.filter((b) => b.pattern.test(lower)).flatMap((b) => b.kinds));
+  const add = (r: { id: string; kind: string; title: string; full: string }, score: number) => {
+    const prev = seen.get(r.id);
+    if (!prev || score > prev.score) seen.set(r.id, { kind: r.kind, title: r.title, detail: r.full, score });
+  };
+  queries.forEach((q, qi) => {
+    globalSearch(q, 12).forEach((r, i) => add(r, (qi === 0 ? 100 : 40) - i + (boosted.has(r.kind) ? 25 : 0)));
+    const terms = q.toLowerCase().split(/[^a-z0-9']+/).filter((t) => t.length > 2 && !STOP_WORDS.has(t));
+    for (const term of terms) {
+      globalSearch(term, 6).forEach((r, i) => add(r, (qi === 0 ? 30 : 20) - i + (boosted.has(r.kind) ? 15 : 0) + (r.title.toLowerCase() === term ? 40 : 0)));
     }
-  }
-  return [...seen.values()].slice(0, 6);
+  });
+  return [...seen.values()]
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 10)
+    .map(({ kind, title, detail }) => ({ kind, title, detail }));
 }
 
 const HINT_RULES: Record<HintLevel, string> = {
@@ -111,7 +129,7 @@ export async function askHelper(opts: {
   question: string;
   progress?: string;
 }): Promise<{ answer: string; sources: HelperSource[] }> {
-  const sources = findSources(opts.question);
+  const sources = findSources(opts.question, opts.history);
   const res = await fetch(PROVIDERS[opts.provider].url, {
     method: "POST",
     headers: {
