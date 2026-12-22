@@ -14,7 +14,7 @@ export const PROVIDERS: Record<AiProvider, { label: string; url: string; default
   openrouter: {
     label: "OpenRouter (free models)",
     url: "https://openrouter.ai/api/v1/chat/completions",
-    defaultModel: "meta/muse-ember-1.1:free",
+    defaultModel: "nvidia/nemotron-3-ultra-550b-a55b:free",
     keyHint: "Key from openrouter.ai — free models cost nothing",
   },
   nvidia: {
@@ -24,6 +24,14 @@ export const PROVIDERS: Record<AiProvider, { label: string; url: string; default
     keyHint: "Key from build.nvidia.com",
   },
 };
+
+export const OPENROUTER_FREE_MODELS: { id: string; label: string }[] = [
+  { id: "nvidia/nemotron-3-ultra-550b-a55b:free", label: "Nemotron 3 Ultra 550B — FREE (strongest)" },
+  { id: "z-ai/glm-5.3:free", label: "GLM 5.3 — FREE" },
+  { id: "nvidia/nemotron-3.5-super-vl:free", label: "Nemotron 3.5 Super VL — FREE" },
+  { id: "google/gemma-4-31b-it:free", label: "Gemma 4 31B — FREE" },
+  { id: "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free", label: "Nemotron Nano Omni reasoning — FREE (fast)" },
+];
 
 export interface HelperSource {
   kind: string;
@@ -128,38 +136,47 @@ export async function askHelper(opts: {
   history: ChatMessage[];
   question: string;
   progress?: string;
-}): Promise<{ answer: string; sources: HelperSource[] }> {
+}): Promise<{ answer: string; sources: HelperSource[]; modelUsed: string; usage?: { total_tokens?: number; cost?: number } }> {
   const sources = findSources(opts.question, opts.history);
-  const res = await fetch(PROVIDERS[opts.provider].url, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${opts.apiKey.trim()}`,
-    },
-    body: JSON.stringify({
-      model: opts.model.trim() || PROVIDERS[opts.provider].defaultModel,
-      messages: [
-        { role: "system", content: buildSystemPrompt(opts.hintLevel, opts.spoilersOk, sources, opts.progress ?? "") },
-        ...opts.history.slice(-8),
-        { role: "user", content: opts.question },
-      ],
-      temperature: 0.4,
-    }),
-  });
-  if (!res.ok) {
-    await res.text().catch(() => "");
-    if (res.status === 401 || res.status === 403)
-      throw new Error("That key was refused, pup. Check you pasted the whole key for the provider you picked.");
-    if (res.status === 429)
-      throw new Error("Rate limit hit. Free tiers do that. Wait a minute, or switch provider.");
-    if (res.status === 404)
-      throw new Error("That model name was not found. Clear the model box to use the default.");
-    throw new Error("The provider answered " + res.status + ". Try again in a moment.");
+  const picked = opts.model.trim() || PROVIDERS[opts.provider].defaultModel;
+  const chain = opts.provider === "openrouter" && picked.endsWith(":free")
+    ? [picked, ...OPENROUTER_FREE_MODELS.map((m) => m.id).filter((id) => id !== picked)]
+    : [picked];
+  let lastStatus = 0;
+  for (const model of chain) {
+    const res = await fetch(PROVIDERS[opts.provider].url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${opts.apiKey.trim()}`,
+      },
+      body: JSON.stringify({
+        model,
+        messages: [
+          { role: "system", content: buildSystemPrompt(opts.hintLevel, opts.spoilersOk, sources, opts.progress ?? "") },
+          ...opts.history.slice(-8),
+          { role: "user", content: opts.question },
+        ],
+        temperature: 0.4,
+      }),
+    });
+    if (!res.ok) {
+      lastStatus = res.status;
+      await res.text().catch(() => "");
+      if (res.status === 401 || res.status === 403)
+        throw new Error("That key was refused, pup. Check you pasted the whole key for the provider you picked.");
+      continue;
+    }
+    const data = (await res.json()) as {
+      choices?: { message?: { content?: string } }[];
+      usage?: { total_tokens?: number; cost?: number };
+    };
+    const answer = data.choices?.[0]?.message?.content?.trim();
+    if (answer) return { answer, sources, modelUsed: model, usage: data.usage };
   }
-  const data = (await res.json()) as {
-    choices?: { message?: { content?: string } }[];
-  };
-  const answer = data.choices?.[0]?.message?.content?.trim();
-  if (!answer) throw new Error("The provider sent back an empty answer. Try again or pick another model.");
-  return { answer, sources };
+  if (lastStatus === 429)
+    throw new Error("Rate limit hit on every free model. Wait a minute, pup, or switch provider.");
+  if (lastStatus === 404)
+    throw new Error("That model name was not found. Clear the model box to use the default.");
+  throw new Error("The provider answered " + lastStatus + ". Try again in a moment.");
 }

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { askHelper, progressSummary, PROVIDERS, type AiProvider, type ChatMessage, type HelperSource, type HintLevel } from "@/lib/aiHelper";
+import { askHelper, progressSummary, PROVIDERS, OPENROUTER_FREE_MODELS, type AiProvider, type ChatMessage, type HelperSource, type HintLevel } from "@/lib/aiHelper";
 
 const STORE_KEY = "witcher-ai-helper-settings";
 const HISTORY_KEY = "witcher-ai-helper-history";
@@ -32,10 +32,10 @@ export function AiHelper() {
   const [settings, setSettings] = useState<Settings>(loadSettings);
   const [hintLevel, setHintLevel] = useState<HintLevel>("nudge");
   const [question, setQuestion] = useState("");
-  const [history, setHistory] = useState<(ChatMessage & { sources?: HelperSource[] })[]>(() => {
+  const [history, setHistory] = useState<(ChatMessage & { sources?: HelperSource[]; meta?: string })[]>(() => {
     try {
       const raw = localStorage.getItem(HISTORY_KEY);
-      if (raw) return JSON.parse(raw) as (ChatMessage & { sources?: HelperSource[] })[];
+      if (raw) return JSON.parse(raw) as (ChatMessage & { sources?: HelperSource[]; meta?: string })[];
     } catch { /* ignore */ }
     return [];
   });
@@ -61,7 +61,7 @@ export function AiHelper() {
     setError("");
     setQuestion("");
     try {
-      const { answer, sources } = await askHelper({
+      const { answer, sources, modelUsed, usage } = await askHelper({
         provider: settings.provider,
         apiKey: settings.apiKey,
         model: settings.model,
@@ -76,7 +76,8 @@ export function AiHelper() {
           } catch { return ""; }
         })(),
       });
-      setHistory((h) => [...h, { role: "user", content: q }, { role: "assistant", content: answer, sources }]);
+      const meta = `${modelUsed}${usage?.total_tokens ? ` · ${usage.total_tokens} tokens` : ""} · ${modelUsed.endsWith(":free") ? "FREE" : usage?.cost != null ? `$${usage.cost.toFixed(4)}` : "paid model"}`;
+      setHistory((h) => [...h, { role: "user", content: q }, { role: "assistant", content: answer, sources, meta }]);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Something went wrong. Check the key and model, then try again.");
     } finally {
@@ -110,13 +111,25 @@ export function AiHelper() {
           </select>
         </label>
         <label className="block">
-          <span className="text-sm font-heading text-muted-foreground">Model (blank = default)</span>
-          <input
-            value={settings.model}
-            onChange={(e) => setSettings((s) => ({ ...s, model: e.target.value }))}
-            placeholder={PROVIDERS[settings.provider].defaultModel}
-            className={inputClass}
-          />
+          <span className="text-sm font-heading text-muted-foreground">Model{settings.provider === "openrouter" ? " — free models, fallback automatic" : " (blank = default)"}</span>
+          {settings.provider === "openrouter" ? (
+            <select
+              value={settings.model || PROVIDERS.openrouter.defaultModel}
+              onChange={(e) => setSettings((s) => ({ ...s, model: e.target.value }))}
+              className={inputClass}
+            >
+              {OPENROUTER_FREE_MODELS.map((m) => (
+                <option key={m.id} value={m.id}>{m.label}</option>
+              ))}
+            </select>
+          ) : (
+            <input
+              value={settings.model}
+              onChange={(e) => setSettings((s) => ({ ...s, model: e.target.value }))}
+              placeholder={PROVIDERS[settings.provider].defaultModel}
+              className={inputClass}
+            />
+          )}
         </label>
         <label className="block sm:col-span-2">
           <span className="text-sm font-heading text-muted-foreground">Your API key — {PROVIDERS[settings.provider].keyHint}</span>
@@ -179,6 +192,7 @@ export function AiHelper() {
         {history.map((msg, i) => (
           <div key={i} className={`rounded-lg px-4 py-3 font-body leading-relaxed ${msg.role === "user" ? "bg-primary/15 border border-primary/30 ml-8" : "bg-secondary/50 border border-border mr-8"}`}>
             <p className="whitespace-pre-wrap">{msg.content}</p>
+            {msg.meta && <p className="mt-2 text-xs text-muted-foreground">{msg.meta}</p>}
             {msg.sources && msg.sources.length > 0 && (
               <p className="mt-2 text-xs text-muted-foreground">
                 From the guide: {msg.sources.map((s) => `${s.kind} — ${s.title}`).join(" · ")}
