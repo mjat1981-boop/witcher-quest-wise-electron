@@ -16,6 +16,7 @@ const factionImages: Record<GwentFaction, string> = {
   "Nilfgaard": nilfgaardImg,
   "Scoia'tael": scoiataelImg,
   "Monsters": monstersImg,
+  "Skellige": scoiataelImg,
   "Neutral": neutralImg,
 };
 
@@ -24,6 +25,7 @@ const factionColors: Record<GwentFaction, string> = {
   "Nilfgaard": "border-amber-500/40 bg-amber-500/5",
   "Scoia'tael": "border-green-500/40 bg-green-500/5",
   "Monsters": "border-red-500/40 bg-red-500/5",
+  "Skellige": "border-teal-500/40 bg-teal-500/5",
   "Neutral": "border-purple-500/40 bg-purple-500/5",
 };
 
@@ -32,6 +34,7 @@ const factionAccent: Record<GwentFaction, string> = {
   "Nilfgaard": "bg-amber-500",
   "Scoia'tael": "bg-green-500",
   "Monsters": "bg-red-500",
+  "Skellige": "bg-teal-500",
   "Neutral": "bg-purple-500",
 };
 

@@ -1,4 +1,4 @@
-export type GwentFaction = "Northern Realms" | "Nilfgaard" | "Scoia'tael" | "Monsters" | "Neutral";
+export type GwentFaction = "Northern Realms" | "Nilfgaard" | "Scoia'tael" | "Monsters" | "Skellige" | "Neutral";
 
 export interface GwentCard {
   id: string;
@@ -11,7 +11,7 @@ export interface GwentCard {
   location: string;
 }
 
-export const gwentFactions: GwentFaction[] = ["Northern Realms", "Nilfgaard", "Scoia'tael", "Monsters", "Neutral"];
+export const gwentFactions: GwentFaction[] = ["Northern Realms", "Nilfgaard", "Scoia'tael", "Monsters", "Skellige", "Neutral"];
 
 export const gwentCards: GwentCard[] = [
   // === NORTHERN REALMS ===
@@ -196,4 +196,32 @@ export const gwentCards: GwentCard[] = [
   { id: "sp-scorch1", name: "Scorch (1)", faction: "Neutral", strength: 0, hero: false, row: "Special", ability: "Scorch", location: "Merchant at Midcopse" },
   { id: "sp-scorch2", name: "Scorch (2)", faction: "Neutral", strength: 0, hero: false, row: "Special", ability: "Scorch", location: "Innkeeper at Cunny of the Goose" },
   { id: "sp-scorch3", name: "Scorch (3)", faction: "Neutral", strength: 0, hero: false, row: "Special", ability: "Scorch", location: "Blacksmith at Hierarch Square" },
+  // === SKELLIGE (Blood and Wine) ===
+  { id: "sk-crach", name: "Crach an Craite", faction: "Skellige", strength: 0, hero: false, row: "Leader", ability: "Shuffle both graveyards back into decks", location: "Base deck from Count Monnier, Beauclair" },
+  { id: "sk-king-bran", name: "King Bran", faction: "Skellige", strength: 0, hero: false, row: "Leader", ability: "Units lose only half strength in bad weather", location: "Win the Beauclair tournament / Ducal Camerlengo" },
+  { id: "sk-cerys", name: "Cerys", faction: "Skellige", strength: 10, hero: true, row: "Close", ability: "Summon Shield Maidens", location: "Win from innkeep at The Barrel and Bung, Flovive" },
+  { id: "sk-ermion", name: "Ermion", faction: "Skellige", strength: 8, hero: true, row: "Ranged", ability: "Mardroeme", location: "Win from innkeep at Francollarts" },
+  { id: "sk-hjalmar", name: "Hjalmar", faction: "Skellige", strength: 10, hero: true, row: "Close", location: "Base deck from Count Monnier" },
+  { id: "sk-olaf", name: "Olaf", faction: "Skellige", strength: 12, hero: false, row: "Close", ability: "Morale Boost, Agile", location: "Win from sommelier at Adder and Jewels Winery, Beauclair" },
+  { id: "sk-berserker", name: "Berserker", faction: "Skellige", strength: 4, hero: false, row: "Close", ability: "Transforms into a bear with Mardroeme", location: "Base deck from Count Monnier" },
+  { id: "sk-young-berserker", name: "Young Berserker", faction: "Skellige", strength: 2, hero: false, row: "Ranged", ability: "Transforms into a bear with Mardroeme", location: "Base deck; extra copies from Tourney Grounds blacksmith and Pierre in Beauclair" },
+  { id: "sk-birna-bran", name: "Birna Bran", faction: "Skellige", strength: 2, hero: false, row: "Close", ability: "Medic", location: "Base deck from Count Monnier" },
+  { id: "sk-blueboy-lugos", name: "Blueboy Lugos", faction: "Skellige", strength: 6, hero: false, row: "Close", location: "Base deck from Count Monnier" },
+  { id: "sk-madman-lugos", name: "Madman Lugos", faction: "Skellige", strength: 6, hero: false, row: "Close", location: "Base deck from Count Monnier" },
+  { id: "sk-clan-an-craite-warrior", name: "Clan an Craite Warrior", faction: "Skellige", strength: 6, hero: false, row: "Close", ability: "Tight Bond (3 copies)", location: "Base deck from Count Monnier" },
+  { id: "sk-clan-brokvar-archer", name: "Clan Brokvar Archer", faction: "Skellige", strength: 6, hero: false, row: "Ranged", location: "Base deck; extra copy from herbalist at Castel Ravello" },
+  { id: "sk-clan-dimun-pirate", name: "Clan Dimun Pirate", faction: "Skellige", strength: 6, hero: false, row: "Ranged", ability: "Scorch", location: "Win from merchant at Dupont & Sons, Beauclair" },
+  { id: "sk-clan-drummond-shield-maiden", name: "Clan Drummond Shield Maiden", faction: "Skellige", strength: 4, hero: false, row: "Close", ability: "Tight Bond (3 copies)", location: "Base deck; extra copies from Cockatrice Inn innkeep and Francollarts armorer" },
+  { id: "sk-clan-heymaey-skald", name: "Clan Heymaey Skald", faction: "Skellige", strength: 4, hero: false, row: "Close", location: "Base deck from Count Monnier" },
+  { id: "sk-clan-tordarroch-armorsmith", name: "Clan Tordarroch Armorsmith", faction: "Skellige", strength: 4, hero: false, row: "Close", location: "Base deck from Count Monnier" },
+  { id: "sk-donar-an-hindar", name: "Donar an Hindar", faction: "Skellige", strength: 4, hero: false, row: "Close", location: "Base deck from Count Monnier" },
+  { id: "sk-draig-bon-dhu", name: "Draig Bon-Dhu", faction: "Skellige", strength: 2, hero: false, row: "Siege", ability: "Commander's Horn", location: "Win from innkeep at The Pheasantry, Beauclair" },
+  { id: "sk-holger-blackhand", name: "Holger Blackhand", faction: "Skellige", strength: 4, hero: false, row: "Siege", location: "Base deck from Count Monnier" },
+  { id: "sk-kambi", name: "Kambi", faction: "Skellige", strength: 0, hero: false, row: "Close", ability: "Summon Avenger (Hemdall, 11)", location: "Win from armorer in Hauteville, Beauclair" },
+  { id: "sk-light-longship", name: "Light Longship", faction: "Skellige", strength: 4, hero: false, row: "Ranged", ability: "Muster (3 copies)", location: "Base deck; extra copy from merchant in Beauclair market" },
+  { id: "sk-war-longship", name: "War Longship", faction: "Skellige", strength: 6, hero: false, row: "Siege", ability: "Tight Bond (3 copies)", location: "Base deck; extra copy from Tourney Grounds innkeep" },
+  { id: "sk-svanrige", name: "Svanrige", faction: "Skellige", strength: 4, hero: false, row: "Close", location: "Base deck from Count Monnier" },
+  { id: "sk-udalryk", name: "Udalryk", faction: "Skellige", strength: 4, hero: false, row: "Close", location: "Base deck from Count Monnier" },
+  { id: "sk-mardroeme", name: "Mardroeme", faction: "Skellige", strength: 0, hero: false, row: "Special", ability: "Triggers Berserker transformation (3 copies)", location: "Base deck; extra copies from Beauclair herbalist and Belles of Beauclair" },
+  { id: "sp-skellige-storm", name: "Skellige Storm", faction: "Neutral", strength: 0, hero: false, row: "Special", ability: "Rain and fog on ranged and siege rows", location: "Win from Tourney Grounds barber and Beauclair butcher" },
 ];

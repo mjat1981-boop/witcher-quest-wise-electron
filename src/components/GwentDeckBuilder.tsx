@@ -16,7 +16,7 @@ const factionImages: Record<string, string> = {
   Monsters: monstersImg,
 };
 
-const playableFactions: GwentFaction[] = ["Northern Realms", "Nilfgaard", "Scoia'tael", "Monsters"];
+const playableFactions: GwentFaction[] = ["Northern Realms", "Nilfgaard", "Scoia'tael", "Monsters", "Skellige"];
 
 const factionAbilities: Record<string, string> = {
   "Northern Realms": "Draw a card from your deck whenever you win a round.",
