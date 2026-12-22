@@ -40,6 +40,7 @@ export function AiHelper() {
     return [];
   });
   const [busy, setBusy] = useState(false);
+  const [streaming, setStreaming] = useState("");
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -69,6 +70,7 @@ export function AiHelper() {
         spoilersOk: settings.spoilersOk,
         history,
         question: q,
+        onToken: (partial) => setStreaming(partial),
         progress: (() => {
           try {
             const raw = localStorage.getItem("witcher3Progress");
@@ -82,6 +84,7 @@ export function AiHelper() {
       setError(e instanceof Error ? e.message : "Something went wrong. Check the key and model, then try again.");
     } finally {
       setBusy(false);
+      setStreaming("");
     }
   }
 
